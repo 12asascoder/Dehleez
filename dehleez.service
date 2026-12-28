@@ -19,7 +19,6 @@ ProtectSystem=strict
 ProtectHome=read-only
 ReadWritePaths=/home/dehleez/.local/share/dehleez
 PrivateTmp=yes
-PrivateDevices=yes
 ProtectKernelTunables=yes
 ProtectKernelModules=yes
 ProtectControlGroups=yes

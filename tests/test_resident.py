@@ -113,6 +113,12 @@ def test_other_sites_cannot_pair(kiosk, path):
         assert kiosk.post(f"/pair/{path}", json=body, headers=headers).json() == {"code": "bad_origin"}
 
 
+def test_oversized_requests_are_refused(kiosk):
+    assert post(kiosk, "/pair/start", password="x" * 20000).status_code == 413
+    chunked = kiosk.post("/pair/start", content=iter([b"{}"]), headers=HEAD)  # does not say how long it is
+    assert chunked.status_code == 413
+
+
 # ---------- the live connection ----------
 
 def connect(client, headers=HEAD):

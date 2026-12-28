@@ -50,7 +50,11 @@ app = FastAPI(title="Dehleez", lifespan=lifespan, docs_url=None, redoc_url=None,
 
 @app.middleware("http")
 async def security_headers(request, call_next):
-    response = await call_next(request)
+    size = request.headers.get("content-length", "")
+    if request.method == "POST" and not (size.isdecimal() and int(size) <= config.MAX_MESSAGE_BYTES):
+        response = JSONResponse({"code": "bad_message"}, 413)
+    else:
+        response = await call_next(request)
     response.headers.update(HEADERS)
     return response
 
