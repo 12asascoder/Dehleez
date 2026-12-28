@@ -198,7 +198,7 @@ def record(name, sentence, lang, mood):
         with wave.open(wav.name, "wb") as out:
             out.setnchannels(1), out.setsampwidth(2), out.setframerate(rate)
             out.writeframes(pcm)
-        subprocess.run(["afconvert", "-f", "m4af", "-d", "aac", "-b", "48000", wav.name, OUT / f"{name}.m4a"], check=True)
+        subprocess.run(["afconvert", "-f", "m4af", "-d", "aac", "-b", "64000", wav.name, OUT / f"{name}.m4a"], check=True)
     return cues
 
 

@@ -265,3 +265,9 @@ def test_visitor_words_never_reach_the_disk(monkeypatch):
 
 def test_hindi_flap_is_not_a_pause():
     assert [c[1] for c in tts.mouth_cues([("o", 50), ("r", 30), (".", 30), ("n", 40)])] == ["OH", "RR", "DD", "sil"]
+
+
+def test_hindi_numbers_are_written_out():
+    assert len(tts.HINDI) == 100
+    said = {"5": "पाँच", "100": "एक सौ", "20000": "बीस हज़ार", "9450": "नौ हज़ार चार सौ पचास", "05": "शून्य, पाँच"}
+    assert {digits: tts.hindi_number(digits) for digits in said} == said

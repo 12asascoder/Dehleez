@@ -35,7 +35,14 @@ MOODS = {"neutral": 0.8, "warm": 0.83, "concerned": 0.75, "refusing": 0.76}
 TIMING = {"en": "en_GB-northern_english_male-medium", "hi": "hi_IN-rohan-medium"}
 
 # Words that the voice says better when they are spelled another way
-SPELL = {"एआई": "ए आई"}
+SPELL = {"एआई": "ए आई", "कृपया": "क्रिपया"}
+
+# The voice stumbles over digits in Hindi, so they are written out
+HINDI = """शून्य एक दो तीन चार पाँच छह सात आठ नौ दस ग्यारह बारह तेरह चौदह पंद्रह सोलह सत्रह अठारह उन्नीस
+बीस इक्कीस बाईस तेईस चौबीस पच्चीस छब्बीस सत्ताईस अट्ठाईस उनतीस तीस इकतीस बत्तीस तैंतीस चौंतीस पैंतीस छत्तीस सैंतीस अड़तीस उनतालीस
+चालीस इकतालीस बयालीस तैंतालीस चौवालीस पैंतालीस छियालीस सैंतालीस अड़तालीस उनचास पचास इक्यावन बावन तिरेपन चौवन पचपन छप्पन सत्तावन अट्ठावन उनसठ
+साठ इकसठ बासठ तिरेसठ चौंसठ पैंसठ छियासठ सड़सठ अड़सठ उनहत्तर सत्तर इकहत्तर बहत्तर तिहत्तर चौहत्तर पचहत्तर छिहत्तर सतहत्तर अठहत्तर उनासी
+अस्सी इक्यासी बयासी तिरासी चौरासी पचासी छियासी सत्तासी अट्ठासी नवासी नब्बे इक्यानवे बानवे तिरानवे चौरानवे पचानवे छियानवे सत्तानवे अट्ठानवे निन्यानवे""".split()
 
 log = logging.getLogger("uvicorn.error")
 _worker = ThreadPoolExecutor(1, "tts")
@@ -51,6 +58,18 @@ def ready() -> bool:
 
 def sentences(text: str) -> list[str]:
     return [s for s in re.split(r"(?<=[.!?।])\s+", text.strip()) if s]
+
+
+def hindi_number(digits: str) -> str:
+    """20000 as बीस हज़ार. Very long numbers, and those that start with 0, are read digit by digit."""
+    if len(digits) > 9 or digits[0] == "0":
+        return ", ".join(HINDI[int(d)] for d in digits)
+    left, words = int(digits), []
+    for size, name in ((10_000_000, "करोड़"), (100_000, "लाख"), (1000, "हज़ार"), (100, "सौ")):
+        if left >= size:
+            words += [HINDI[left // size], name]
+            left %= size
+    return " ".join(words + [HINDI[left]] if left else words)
 
 
 def load():
@@ -133,6 +152,8 @@ def _trim(speech: np.ndarray, rate: int) -> np.ndarray:
 
 def _run(sentence: str, lang: str, mood: str = "neutral") -> Speech:
     text = re.sub(r"(\d) (?=\d)", r"\1, ", sentence)  # a telephone number, one digit at a time
+    if lang == "hi":
+        text = re.sub(r"[0-9]+", lambda digits: hindi_number(digits[0]), text)
     for word, spelling in SPELL.items():
         text = text.replace(word, spelling)
     text = text.replace("[[", " ").replace("]]", " ")  # raw sounds for Piper must never come from a visitor's words
