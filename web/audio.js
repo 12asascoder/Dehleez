@@ -16,7 +16,10 @@ export function unlock() {
     context = new AudioContext({ latencyHint: "interactive" });
     speaker = context.createAnalyser();
     speaker.fftSize = 1024;
-    speaker.connect(context.destination);
+    // Less boom and more clarity, for small speakers above all
+    const low = new BiquadFilterNode(context, { type: "lowshelf", frequency: 220, gain: -4 });
+    const high = new BiquadFilterNode(context, { type: "highshelf", frequency: 2500, gain: 5 });
+    speaker.connect(low).connect(high).connect(context.destination);
   }
   context.resume();
 }

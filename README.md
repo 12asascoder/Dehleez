@@ -187,7 +187,7 @@ A server without a GPU answers more slowly than a recent Mac.
 
 On an Apple M3 Pro, replies started a median of 0.7 s after an English speaker stopped and 0.6 s after a Hindi one, and 1.2 to 2.0 s without the GPU. These were measured with synthetic voices. The delay includes the 0.6 s of silence that tells him you have finished.
 
-After changing the face, the voice or the door's lines, redraw the pictures and the recorded conversation with `node docs/make-art.mjs`.
+After changing the face, the voice or the door's lines, redraw the pictures with `node docs/make-art.mjs` and record the demo on the project page again with `python docs/make-demo.py`. Both need a Mac.
 
 ## Licences of the parts
 
@@ -195,7 +195,7 @@ After changing the face, the voice or the door's lines, redraw the pictures and 
 | --- | --- |
 | Piper (`piper-tts`) | GPL-3.0 |
 | Voice `hi_IN-rohan-medium` | IIT Madras voice licence, see its model card |
-| Voice `en_GB-northern_english_male-medium`, also heard on the project page | CC BY-SA 4.0 |
+| Voice `en_GB-vctk-medium`, speaker p251, from the [VCTK corpus](https://datashare.ed.ac.uk/handle/10283/3443) by Yamagishi, Veaux and MacDonald. Also heard on the project page, with a raised pitch | CC BY 4.0 |
 | faster-whisper, CTranslate2, Whisper small, Silero VAD, ONNX Runtime, RapidFuzz, FastAPI | MIT |
 | Segno (QR codes) | BSD-3-Clause |
 | Qwen3.5 2B, Gemma 4 E2B | Apache-2.0 |

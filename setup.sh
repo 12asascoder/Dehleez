@@ -53,8 +53,8 @@ voice() { # folder name sha256
 }
 voice hi/hi_IN/rohan/medium hi_IN-rohan-medium \
   e82106e40596a508ee0fabea75cdcd0386cb2a7df87a26e81aef9b08d79eb592
-voice en/en_GB/northern_english_male/medium en_GB-northern_english_male-medium \
-  41199d55776c142c151e018cf77bea80ca5f01b7b834f81cd781df5b751bf2fb
+voice en/en_GB/vctk/medium en_GB-vctk-medium \
+  fc3d92d266b1a6c03af2a38215e0eee430ca7fb360f641d7c3dcb17c7670c0f3
 
 [ -f .env ] || cp .env.example .env
 if ! grep -q '^RESIDENT_PASSWORD=..*' .env; then

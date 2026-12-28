@@ -281,7 +281,7 @@ code { font: 15px ui-monospace, Menlo, monospace; background: #102c2812; border-
 
 /* ---------- a conversation ---------- */
 #screen-talk, #screen-resident { min-height: 100dvh; display: grid; place-items: center; padding: 20px; background: linear-gradient(#071e1cb8, #071e1cb8), url(garden.webp) center / cover fixed; }
-.card { width: min(1020px, 100%); background: #fffaf3; border-radius: 30px; overflow: hidden; animation: rise .32s ease-out; }
+.card { width: min(1020px, 100%); background: #fffaf3; border-radius: 30px; overflow: clip; animation: rise .32s ease-out; }
 .night .card { background: linear-gradient(#102929, #091b1b); }
 .card-bar { display: flex; align-items: center; gap: 10px; padding: 16px 24px 6px; }
 .card-bar .brand { font-size: 23px; letter-spacing: -1px; }
@@ -351,6 +351,7 @@ code { font: 15px ui-monospace, Menlo, monospace; background: #102c2812; border-
 .phone .alerts { max-height: 380px; overflow-y: auto; }
 .phone .alerts li { padding: 14px 16px; }
 .phone .alerts .choices button { flex: 1 1 110px; padding: 12px; }
+[data-site="pages"] .portrait { position: sticky; top: 16px; align-self: start; height: calc(100svh - 170px); }
 @media (max-width: 800px) {
   .langs { padding: 9px 12px; font-size: 13px; }
   header .cta { white-space: nowrap; }
@@ -370,6 +371,7 @@ code { font: 15px ui-monospace, Menlo, monospace; background: #102c2812; border-
   #controls { grid-template-columns: 1fr 1fr; }
   #controls #stop { grid-column: 1 / -1; }
   [data-site="pages"] #controls { grid-template-columns: 1fr; }
+  [data-site="pages"] .portrait { position: relative; height: auto; align-self: auto; }
   [data-site="pages"] .active .portrait { flex: none; min-height: 0; height: 46svh; }
   [data-site="pages"] #captions .you:has(+ .dehleez) { display: none; } /* the face needs the room */
   [data-site="pages"] .active :is(#gate-title, #gate-intro) { display: none; }

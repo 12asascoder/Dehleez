@@ -5,6 +5,7 @@ import re
 from concurrent.futures import ThreadPoolExecutor
 
 from piper_tts import PiperVoice
+from piper_tts.config import SynthesisConfig
 
 from . import config
 
@@ -30,7 +31,8 @@ def ready(lang: str) -> bool:
 
 
 def rate(lang: str) -> int:
-    return _voices[lang].config.sample_rate
+    # The voice is made slower by the same amount, so this raises the pitch and not the speed
+    return round(_voices[lang].config.sample_rate * config.LIFT[lang])
 
 
 def sentences(text: str) -> list[str]:
@@ -84,12 +86,15 @@ def mouth_cues(sounds: list[tuple[str, float]], offset: float = 0) -> list[Cue]:
 def _run(sentence: str, lang: str) -> Speech:
     # [[ ]] would be read by Piper as raw phonemes
     text = sentence.replace("[[", " ").replace("]]", " ")
-    pcm, cues = b"", []
-    for chunk in _voices[lang].synthesize(text, include_alignments=True):
+    pcm, cues, hz = b"", [], rate(lang)
+    speakers = _voices[lang].config.speaker_id_map or {}
+    how = SynthesisConfig(speaker_id=speakers.get(config.VOICE_EN_SPEAKER),
+                          length_scale=config.LIFT[lang] * config.PACE[lang])
+    for chunk in _voices[lang].synthesize(text, how, include_alignments=True):
         if chunk.phoneme_alignments:
-            sounds = [(a.phoneme, a.num_samples * 1000 / chunk.sample_rate)
+            sounds = [(a.phoneme, a.num_samples * 1000 / hz)
                       for a in chunk.phoneme_alignments]
-            cues += mouth_cues(sounds, len(pcm) / 2 * 1000 / chunk.sample_rate)
+            cues += mouth_cues(sounds, len(pcm) / 2 * 1000 / hz)
         pcm += chunk.audio_int16_bytes
     return pcm, cues
 

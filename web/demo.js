@@ -123,11 +123,14 @@ function enter(index) {
 function drawPhone() {
   const taps = node.tap.map((edge) => edge.tap);
   $("demo-empty").hidden = node.items.length > 0;
-  $("demo-items").replaceChildren(...node.items.map((item) => alertCard(
+  // What needs a decision goes on top, and a review comes before the payment that waits for it
+  const open = (item) => Math.max(0, ...taps.filter((tap) => tap.id === item.id).map((tap) => (tap.type === "review" ? 2 : 1)));
+  const shown = [...node.items].reverse().sort((a, b) => open(b) - open(a));
+  $("demo-items").replaceChildren(...shown.map((item) => alertCard(
     { ...item, created: began, expires: item.expires && began + 120 },
     (message) => follow(node.tap.find(({ tap }) => ["type", "id", "answer", "accept", "approve"].every((key) => tap[key] === message[key]))),
     taps,
-  )).reverse());
+  )));
   tick();
 }
 
