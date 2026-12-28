@@ -8,7 +8,8 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-from server import config, stt, tts, vad, ws
+from server import config, db, llm, stt, tts, vad
+from server.gates import door
 from server.main import app
 
 ORIGIN = {"origin": "http://localhost:8000"}
@@ -78,15 +79,22 @@ def test_hindi_marks_hold_the_shape_before_them():
 # ---------- sessions with stand-in models ----------
 
 @pytest.fixture
-def session(monkeypatch):
+def session(monkeypatch, tmp_path):
     """A started session; stt.heard is what the stand-in transcriber returns."""
     monkeypatch.setattr(config, "ALLOWED_ORIGINS", {ORIGIN["origin"]})
+    monkeypatch.setattr(config, "DB_PATH", tmp_path / "test.db")
+    monkeypatch.setattr(db, "_db", None)
+
+    async def no_model(expects, text):
+        return None
+
+    monkeypatch.setattr(llm, "read", no_model)
     monkeypatch.setattr(vad, "silero", lambda: by_volume)
     monkeypatch.setattr(stt, "_model", object())
     monkeypatch.setattr(stt, "heard", "I am Asha.", raising=False)
     monkeypatch.setattr(stt, "sizes", [], raising=False)
 
-    def fake(model, audio, lang):
+    def fake(model, audio, lang, hint=None):
         stt.sizes.append(len(audio))
         if isinstance(stt.heard, Exception):
             raise stt.heard
@@ -146,26 +154,19 @@ def test_a_cough_is_ignored(session):
     session.send_json({"type": "human"})
     seen = read(session, "said")
     assert "heard" not in kinds(seen)
-    assert [m["text"] for m in seen if m["type"] == "say"] == [ws.NO_HUMAN["en"]]
+    assert [m["text"] for m in seen if m["type"] == "say"] == [door.HUMAN["en"]]
 
 
-def test_spoken_braces_are_plain_text(session):
-    stt.heard = "{text} {0.__class__}"
-    session.send_bytes(LOUD * 14)
-    session.send_bytes(QUIET * 19)
-    assert any("{0.__class__}" in m["text"] for m in read(session, "said") if m["type"] == "say")
-
-
-def test_two_misses_offer_a_human(session):
+def test_silence_from_the_transcriber_escalates_to_a_person(session):
     stt.heard = ""
     lines = []
-    for _ in range(2):
+    for _ in range(3):
         stop_playing(session)
         session.send_bytes(LOUD * 14)
         session.send_bytes(QUIET * 19)
         lines += [m["text"] for m in read(session, "said") if m["type"] == "say"]
-    assert "say it again" in lines[0]
-    assert "call a human" in lines[1]
+    assert "did not understand" in lines[0]
+    assert "ask for a person" in lines[2]
 
 
 def test_slow_model_gives_a_plain_message(session):
@@ -177,7 +178,7 @@ def test_slow_model_gives_a_plain_message(session):
 
 @pytest.fixture
 def slow_model(session, monkeypatch):
-    def slow(model, audio, lang):
+    def slow(model, audio, lang, hint=None):
         stt.sizes.append(len(audio))
         time.sleep(0.3)
         return "words"

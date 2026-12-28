@@ -6,7 +6,7 @@ import uvicorn
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from . import config, stt, tts, ws
+from . import config, db, llm, stt, tts, ws
 
 HEADERS = {
     "Content-Security-Policy": (
@@ -31,9 +31,17 @@ def load_models():
 @asynccontextmanager
 async def lifespan(app):
     # In the background: the page opens while the models load.
-    loading = asyncio.create_task(asyncio.to_thread(load_models))
+    jobs = [asyncio.create_task(asyncio.to_thread(load_models)),
+            asyncio.create_task(llm.warm_up()), asyncio.create_task(delete_old_messages())]
     yield
-    loading.cancel()
+    for job in jobs:
+        job.cancel()
+
+
+async def delete_old_messages():
+    while True:
+        db.purge()
+        await asyncio.sleep(600)
 
 
 app = FastAPI(title="Dwarpal", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)

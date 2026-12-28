@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 240" role="img" aria-label="One spoken turn: microphone, Silero VAD, Whisper, rules, Piper, lips. A small language model helps the rules with unusual phrasing.">
+  <style>
+    .ground { fill: #e6eeea } .niche { fill: #b9d3ca } .ink-text { fill: #10231f } .muted { fill: #47605a }
+    .accent { fill: #0a5a57 } .panel { fill: #f8fbf9; stroke: #a9beb6 } .edge { fill: none; stroke: #b5832a }
+    .wire { fill: none; stroke: #a9beb6 }
+    text { font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans", "Noto Sans Devanagari", "Nirmala UI", sans-serif }
+    @media (prefers-color-scheme: dark) {
+      .ground { fill: #0c1917 } .niche { fill: #1f4841 } .ink-text { fill: #e9f3ef } .muted { fill: #a3bcb4 }
+      .accent { fill: #7fd1c4 } .panel { fill: #142622; stroke: #3d5851 } .edge { stroke: #d3a349 } .wire { stroke: #3d5851 }
+    }</style>
+  <rect class="ground" width="960" height="240" rx="18"/>
+  <text x="16" y="38" font-size="17" font-weight="700" class="ink-text">One spoken turn</text>
+  <text x="944" y="38" font-size="14" text-anchor="end" class="muted">everything between the microphone and the lips runs on your own server</text>
+  <path class="wire" stroke-width="3" d="M154 108h20"/><path class="wire" stroke-width="3" d="M312 108h20"/><path class="wire" stroke-width="3" d="M470 108h20"/><path class="wire" stroke-width="3" d="M628 108h20"/><path class="wire" stroke-width="3" d="M786 108h20"/>
+  <rect class="panel" stroke-width="2" x="16" y="70" width="138" height="76" rx="10"/>
+  <rect fill="none" stroke="#d9a93f" stroke-width="3" x="16" y="70" width="138" height="76" rx="10" opacity="0"><animate attributeName="opacity" dur="6s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.000;0.000;0.020;0.140;0.170;1.000"/></rect>
+  <text x="85" y="104" font-size="17" font-weight="700" text-anchor="middle" class="ink-text">Microphone</text>
+  <text x="85" y="127" font-size="12.5" text-anchor="middle" class="muted">in the browser</text>
+  <rect class="panel" stroke-width="2" x="174" y="70" width="138" height="76" rx="10"/>
+  <rect fill="none" stroke="#d9a93f" stroke-width="3" x="174" y="70" width="138" height="76" rx="10" opacity="0"><animate attributeName="opacity" dur="6s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.000;0.167;0.187;0.307;0.337;1.000"/></rect>
+  <text x="243" y="104" font-size="17" font-weight="700" text-anchor="middle" class="ink-text">Silero VAD</text>
+  <text x="243" y="127" font-size="12.5" text-anchor="middle" class="muted">are they talking?</text>
+  <rect class="panel" stroke-width="2" x="332" y="70" width="138" height="76" rx="10"/>
+  <rect fill="none" stroke="#d9a93f" stroke-width="3" x="332" y="70" width="138" height="76" rx="10" opacity="0"><animate attributeName="opacity" dur="6s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.000;0.333;0.353;0.473;0.503;1.000"/></rect>
+  <text x="401" y="104" font-size="17" font-weight="700" text-anchor="middle" class="ink-text">Whisper</text>
+  <text x="401" y="127" font-size="12.5" text-anchor="middle" class="muted">speech to text</text>
+  <rect class="panel" stroke-width="2" x="490" y="70" width="138" height="76" rx="10"/>
+  <rect fill="none" stroke="#d9a93f" stroke-width="3" x="490" y="70" width="138" height="76" rx="10" opacity="0"><animate attributeName="opacity" dur="6s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.000;0.500;0.520;0.640;0.670;1.000"/></rect>
+  <text x="559" y="104" font-size="17" font-weight="700" text-anchor="middle" class="ink-text">Rules</text>
+  <text x="559" y="127" font-size="12.5" text-anchor="middle" class="muted">decide everything</text>
+  <rect class="panel" stroke-width="2" x="648" y="70" width="138" height="76" rx="10"/>
+  <rect fill="none" stroke="#d9a93f" stroke-width="3" x="648" y="70" width="138" height="76" rx="10" opacity="0"><animate attributeName="opacity" dur="6s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.000;0.667;0.687;0.807;0.837;1.000"/></rect>
+  <text x="717" y="104" font-size="17" font-weight="700" text-anchor="middle" class="ink-text">Piper</text>
+  <text x="717" y="127" font-size="12.5" text-anchor="middle" class="muted">text to speech</text>
+  <rect class="panel" stroke-width="2" x="806" y="70" width="138" height="76" rx="10"/>
+  <rect fill="none" stroke="#d9a93f" stroke-width="3" x="806" y="70" width="138" height="76" rx="10" opacity="0"><animate attributeName="opacity" dur="6s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0.000;0.833;0.853;0.973;1.000;1.000"/></rect>
+  <text x="875" y="104" font-size="17" font-weight="700" text-anchor="middle" class="ink-text">Lips</text>
+  <text x="875" y="127" font-size="12.5" text-anchor="middle" class="muted">timed to each sound</text>
+  <path class="wire" stroke-width="3" stroke-dasharray="6 6" d="M559 146v28"><animate attributeName="stroke-dashoffset" dur="1s" repeatCount="indefinite" values="0;-12"/></path>
+  <rect class="panel" stroke-width="2" x="416" y="174" width="286" height="46" rx="10"/>
+  <text x="559" y="202" font-size="14" text-anchor="middle" class="ink-text">Small language model: helps, never decides</text>
+  <circle r="6" fill="#d9a93f"><animateMotion dur="6s" repeatCount="indefinite" path="M16 70H944"/></circle>
+</svg>

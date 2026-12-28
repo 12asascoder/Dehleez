@@ -1,0 +1,45 @@
+"""SQLite storage. Only summaries are kept, never audio or transcripts."""
+import json
+import sqlite3
+import time
+
+from . import config
+
+_db: sqlite3.Connection | None = None
+
+
+def connect() -> sqlite3.Connection:
+    global _db
+    if _db is None:
+        config.DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+        _db = sqlite3.connect(config.DB_PATH, isolation_level=None)
+        config.DB_PATH.chmod(0o600)
+        _db.execute("PRAGMA secure_delete = ON")  # overwrite deleted rows
+        _db.execute("""CREATE TABLE IF NOT EXISTS messages (
+            id INTEGER PRIMARY KEY, created REAL NOT NULL, gate TEXT NOT NULL, summary TEXT NOT NULL)""")
+    return _db
+
+
+def save_message(gate: str, summary: dict) -> int:
+    purge()
+    return connect().execute(
+        "INSERT INTO messages (created, gate, summary) VALUES (?, ?, ?)",
+        (time.time(), gate, json.dumps(summary, ensure_ascii=False))).lastrowid
+
+
+def add_to_message(message_id: int, **more):
+    row = connect().execute("SELECT summary FROM messages WHERE id = ?", (message_id,)).fetchone()
+    if row:
+        connect().execute("UPDATE messages SET summary = ? WHERE id = ?",
+                          (json.dumps(json.loads(row[0]) | more, ensure_ascii=False), message_id))
+
+
+def messages() -> list[dict]:
+    purge()
+    rows = connect().execute("SELECT id, created, gate, summary FROM messages ORDER BY id")
+    return [{"id": i, "created": c, "gate": g, **json.loads(s)} for i, c, g, s in rows]
+
+
+def purge():
+    connect().execute("DELETE FROM messages WHERE created < ?",
+                      (time.time() - config.KEEP_HOURS * 3600,))

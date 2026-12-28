@@ -42,3 +42,11 @@ BARGE_IN_MS = int(os.getenv("BARGE_IN_MS", "250"))
 BARGE_IN_PROB = float(os.getenv("BARGE_IN_PROB", "0.7"))
 MAX_TURN_SECONDS = float(os.getenv("MAX_TURN_SECONDS", "20"))
 QUIET_PROMPT_SECONDS = float(os.getenv("QUIET_PROMPT_SECONDS", "25"))
+
+# The language model only interprets unusual phrasing. Rules make every decision.
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
+LLM_MODEL = os.getenv("LLM_MODEL", "qwen3.5:2b")
+LLM_TIMEOUT = float(os.getenv("LLM_TIMEOUT", "4"))
+
+DB_PATH = Path(os.getenv("DB_PATH", "~/.local/share/dwarpal/dwarpal.db")).expanduser()
+KEEP_HOURS = float(os.getenv("KEEP_HOURS", "24"))

@@ -49,7 +49,7 @@ def load():
     log.info("Speech to text ready on %s", device)
 
 
-def _run(model: WhisperModel, audio: np.ndarray, lang: str) -> str:
+def _run(model: WhisperModel, audio: np.ndarray, lang: str, hint: str | None = None) -> str:
     global last_seconds
     begun = time.perf_counter()
     segments, _ = model.transcribe(
@@ -60,6 +60,7 @@ def _run(model: WhisperModel, audio: np.ndarray, lang: str) -> str:
         condition_on_previous_text=False,
         without_timestamps=True,
         max_new_tokens=128,
+        hotwords=hint,
     )
     # Whisper invents words for noise: drop what it is itself unsure about. The limit is
     # loose because one-word answers such as "हाँ" score near -1 even when right.
@@ -71,14 +72,15 @@ def _run(model: WhisperModel, audio: np.ndarray, lang: str) -> str:
     return text.strip()
 
 
-async def transcribe(audio: np.ndarray, lang: str) -> str:
-    """Raises Overloaded when too many visitors are waiting, TimeoutError when too slow."""
+async def transcribe(audio: np.ndarray, lang: str, hint: str | None = None) -> str:
+    """`hint` lists words that are likely as an answer, which helps most with one-word replies.
+    Raises Overloaded when too many visitors are waiting, TimeoutError when too slow."""
     global _waiting
     if _waiting >= MAX_WAITING:
         raise Overloaded
     _waiting += 1
     try:
-        job = asyncio.get_running_loop().run_in_executor(_worker, _run, _model, audio, lang)
+        job = asyncio.get_running_loop().run_in_executor(_worker, _run, _model, audio, lang, hint)
         return await asyncio.wait_for(job, config.STT_TIMEOUT)
     finally:
         _waiting -= 1

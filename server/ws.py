@@ -10,7 +10,9 @@ import numpy as np
 from fastapi import WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 
-from . import config, stt, tts, vad
+from . import config, engine, stt, tts, vad
+from .engine import Reply
+from .gates import door
 
 log = logging.getLogger("uvicorn.error")
 Lang = Literal["hi", "en"]
@@ -47,50 +49,10 @@ parse = TypeAdapter(
     Annotated[Start | SetLang | Stop | Human | End, Field(discriminator="type")]
 ).validate_json
 
-GREETING = {
-    "door": {
-        "en": "Welcome. I am Dwarpal, an AI doorkeeper. May I have your name?",
-        "hi": "नमस्ते। मैं द्वारपाल हूँ, एक एआई दरबान। आपका शुभ नाम?",
-    },
-    "call": {
-        "en": "Hello. I am Dwarpal, an AI doorkeeper. Who is calling, please?",
-        "hi": "नमस्ते। मैं द्वारपाल हूँ, एक एआई दरबान। कौन बोल रहे हैं?",
-    },
-    "vendor": {
-        "en": "Hello. I am Dwarpal, an AI doorkeeper. Which company shall we check?",
-        "hi": "नमस्ते। मैं द्वारपाल हूँ, एक एआई दरबान। किस कंपनी की जाँच करनी है?",
-    },
-    "approve": {
-        "en": "Hello. I am Dwarpal, an AI doorkeeper. No action is waiting at present.",
-        "hi": "नमस्ते। मैं द्वारपाल हूँ, एक एआई दरबान। अभी कोई काम मंज़ूरी के लिए नहीं है।",
-    },
-}
-# There is no conversation engine yet, and Dwarpal never pretends to have understood.
-HEARD = {
-    "en": "I heard: {text}. I cannot act on that yet.",
-    "hi": "मैंने सुना: {text}। मैं अभी इस पर कुछ कर नहीं सकता।",
-}
-UNCLEAR = {
-    "en": "I am sorry, I did not catch that. Please say it again.",
-    "hi": "माफ़ कीजिए, मैं सुन नहीं पाया। कृपया फिर से कहिए।",
-}
-STILL_UNCLEAR = {
-    "en": "I still did not catch that. Please come closer and speak slowly, or call a human.",
-    "hi": "मैं अब भी समझ नहीं पाया। कृपया पास आकर धीरे बोलिए, या इंसान को बुलाइए।",
-}
-STILL_THERE = {
-    "en": "Are you still there? I am listening.",
-    "hi": "क्या आप अभी वहाँ हैं? मैं सुन रहा हूँ।",
-}
-NO_HUMAN = {
-    "en": "I am sorry, I cannot reach a person from here yet.",
-    "hi": "माफ़ कीजिए, मैं अभी यहाँ से किसी व्यक्ति तक नहीं पहुँच सकता।",
-}
-GOODBYE = {"en": "Thank you. Goodbye.", "hi": "धन्यवाद। नमस्ते।"}
-
-SCRIPTED = [*GREETING.values(), HEARD, UNCLEAR, STILL_UNCLEAR, STILL_THERE, NO_HUMAN, GOODBYE]
-# The fixed second sentence of HEARD can be ready in advance too.
-SCRIPTED.append({"en": "I cannot act on that yet.", "hi": "मैं अभी इस पर कुछ कर नहीं सकता।"})
+NOT_BUILT = {"en": "Hello. I am Dwarpal, an AI doorkeeper. This gate is not open yet.",
+             "hi": "नमस्ते। मैं द्वारपाल हूँ, एक एआई दरबान। यह द्वार अभी खुला नहीं है।"}
+GATES = {"door": door.Door}
+SCRIPTED = [*engine.COMMON, *door.LINES, NOT_BUILT]  # spoken often, so prepared in advance
 
 live: Counter[str] = Counter()  # open sessions per client address
 
@@ -133,7 +95,7 @@ class Session:
         self.ws = ws
         self.lang: Lang = "en"
         self.started = False
-        self.misses = 0  # failures to understand in a row
+        self.gate: engine.Gate | None = None
 
         self.ears = vad.Ears(vad.silero())
         self.reply: asyncio.Task | None = None  # what Dwarpal is preparing or saying
@@ -164,7 +126,7 @@ class Session:
                 if samples > (now - opened + 5) * vad.RATE * 1.2:  # faster than real time
                     await refuse(self.ws, "too_fast", 1008)
                     return
-                if self.started and stt.ready():
+                if self.gate and stt.ready():
                     await self.on_audio(pcm)
                 continue
 
@@ -188,20 +150,23 @@ class Session:
             case Start() if not self.started:
                 self.started, self.lang = True, msg.lang
                 await self.ws.send_json({"type": "voice", "stt": stt.ready()})
-                self.answer(self.say(GREETING[msg.gate]))
+                if msg.gate in GATES:
+                    self.gate = GATES[msg.gate]()
+                    self.answer(self.say(self.gate.open()))
+                else:
+                    self.answer(self.say(Reply([(NOT_BUILT, {})], done=True)))
                 self.nudger = asyncio.create_task(self.nudge())
             case SetLang():
                 self.lang = msg.lang
-            case Stop() if self.started:
+            case Stop() if self.gate:
                 await self.interrupt()
                 self.unanswered = []
-            case Human() if self.started:
+            case Human() if self.gate:
                 await self.interrupt()
-                self.answer(self.say(NO_HUMAN, "concerned"))
+                self.answer(self.say(self.gate.call_human()))
             case End():
                 await self.interrupt()
-                await self.say(GOODBYE)
-                await self.ws.close(1000)
+                await self.say(Reply([(engine.GOODBYE, {})], done=True))
                 return False
             case _:
                 await self.ws.send_json({"type": "error", "code": "bad_message"})
@@ -244,7 +209,7 @@ class Session:
     async def transcribe(self, audio: np.ndarray) -> str | None:
         """The text, or None if the server could not keep up."""
         try:
-            text = await stt.transcribe(audio, self.lang)
+            text = await stt.transcribe(audio, self.lang, self.gate.hint(self.lang))
         except (stt.Overloaded, TimeoutError):
             return None
         if self.ears.talking and text:
@@ -257,19 +222,20 @@ class Session:
         begun = time.monotonic()
         text = await asyncio.shield(guess)
         waited = time.monotonic() - begun
-        self.unanswered = []
         if text is None:
+            self.unanswered = []
             await self.ws.send_json({"type": "error", "code": "overloaded"})
-        elif not text:
-            self.misses += 1
-            await self.say(UNCLEAR if self.misses < 2 else STILL_UNCLEAR, "concerned")
+            return
+        timing = {"silence": quiet, "stt": waited}
+        begun = time.monotonic()
+        if text:
+            await self.ws.send_json({"type": "heard", "text": text, "final": True})
+            reply = await self.gate.hear(text)
         else:
-            await self.respond(text, {"silence": quiet, "stt": waited}, ended)
-
-    async def respond(self, text: str, timing: dict[str, float], ended: float):
-        self.misses = 0
-        await self.ws.send_json({"type": "heard", "text": text, "final": True})
-        await self.say(HEARD, "neutral", timing, ended, text=text.rstrip(".।?! "))
+            reply = self.gate.missed()
+        self.unanswered = []
+        timing["understand"] = time.monotonic() - begun
+        await self.say(reply, timing, ended)
 
     # ---------- speaking ----------
 
@@ -285,15 +251,14 @@ class Session:
             log.exception("Reply failed")
             await self.send({"type": "error", "code": "internal"})
 
-    async def say(self, line: dict[str, str], mood: str = "neutral",
-                  timing: dict[str, float] | None = None, ended: float = 0, **details):
+    async def say(self, reply: Reply, timing: dict[str, float] | None = None, ended: float = 0):
         lang = self.lang
-        text = line[lang].format(**details)
+        text = reply.text(lang)
         voice = tts.ready(lang)
         self.say_id += 1
         say_id = self.say_id
         await self.ws.send_json({"type": "say", "id": say_id, "text": text, "lang": lang,
-                                 "mood": mood, "voice": voice})
+                                 "mood": reply.mood, "voice": voice})
         if voice:
             for sentence in tts.sentences(text):
                 begun = time.monotonic()
@@ -310,6 +275,8 @@ class Session:
                 self.playing_until = max(now, self.playing_until) + len(pcm) / 2 / rate
         await self.ws.send_json({"type": "said", "id": say_id})
         self.last_activity = max(time.monotonic(), self.playing_until)
+        if reply.done:
+            await self.ws.close(1000)  # the page lets him finish the sentence
 
     def report(self, timing: dict[str, float]):
         ms = {stage: round(seconds * 1000) for stage, seconds in timing.items()}
@@ -342,7 +309,7 @@ class Session:
             quiet = time.monotonic() - self.last_activity
             if not busy and not self.nudged and quiet > config.QUIET_PROMPT_SECONDS:
                 self.nudged = True
-                self.answer(self.say(STILL_THERE))
+                self.answer(self.say(Reply([(engine.STILL_THERE, {})])))
 
     def close(self):
         for task in (self.reply, self.guess, self.nudger):
