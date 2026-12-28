@@ -1,13 +1,20 @@
-"""Text to speech with Piper, one sentence at a time. One person speaks Hindi and English."""
+"""Text to speech, one sentence at a time. One person speaks Hindi and English.
+
+Supertonic is the voice that people hear. Piper only tells when each sound happens, for the lips.
+"""
 import asyncio
+import hashlib
+import json
 import logging
 import re
+import threading
 from concurrent.futures import ThreadPoolExecutor
 
+import numpy as np
 from piper_tts import PiperVoice
-from piper_tts.config import SynthesisConfig
 
-from . import config, english
+from . import config
+from .supertonic import STEPS, Supertonic, match
 
 # Mouth shapes for each sound (IPA), named after the usual animation chart.
 SHAPES = {
@@ -20,13 +27,21 @@ SHAPE_OF = {sound: shape for shape, sounds in SHAPES.items() for sound in sounds
 Cue = tuple[int, str, int]  # start in ms, mouth shape, 1 if the sound is stressed
 Speech = tuple[bytes, list[Cue], int]  # 16-bit mono PCM, the mouth shapes that go with it, and the sample rate
 
-# How each mood sounds: pitch, then pace. Above 1 is higher and slower.
-# ponytail: one setting for a whole sentence; Piper cannot stress a chosen word or laugh
-MOODS = {"neutral": (1.08, 1.0), "warm": (1.13, 1.0), "concerned": (1.05, 1.08), "refusing": (1.02, 1.05)}
+# How fast each mood speaks. 1 is the voice's own speed, which is hurried for a guard.
+# ponytail: pace only; the voice picks its own melody from the words and punctuation
+MOODS = {"neutral": 0.8, "warm": 0.83, "concerned": 0.75, "refusing": 0.76}
+
+# Voices that give the timing of each sound
+TIMING = {"en": "en_GB-northern_english_male-medium", "hi": "hi_IN-rohan-medium"}
+
+# Words that the voice says better when they are spelled another way
+SPELL = {"एआई": "ए आई"}
 
 log = logging.getLogger("uvicorn.error")
 _worker = ThreadPoolExecutor(1, "tts")
-_voice: PiperVoice | None = None
+_voice: Supertonic | None = None
+_timing: dict[str, PiperVoice] = {}
+closing = threading.Event()  # set when the server stops
 _ready_made: dict[tuple[str, str, str], Speech] = {}  # scripted sentences only, never visitors' words
 
 
@@ -40,32 +55,54 @@ def sentences(text: str) -> list[str]:
 
 def load():
     global _voice
-    path = config.MODEL_DIR / "piper" / f"{config.VOICE}.onnx"
-    if not path.exists():
-        log.warning("No voice at %s. Run setup.sh. Captions still work.", path)
+    folder = config.MODEL_DIR / "supertonic-3"
+    timing = {lang: config.MODEL_DIR / "piper" / f"{name}.onnx" for lang, name in TIMING.items()}
+    missing = [path for path in (folder / "voice_styles" / f"{config.VOICE}.json", *timing.values()) if not path.exists()]
+    if missing:
+        log.warning("No voice at %s. Run setup.sh. Captions still work.", missing[0])
         return
-    _voice = PiperVoice.load(path, include_alignments=True)
-    _run("1", "en")  # warm up
-    log.info("Voice ready: %s", config.VOICE)
+    for lang, path in timing.items():
+        _timing[lang] = PiperVoice.load(path, include_alignments=True)
+    _voice = Supertonic(folder, config.VOICE)
+    log.info("Voice ready: Supertonic %s", config.VOICE)
 
 
 def prepare(lines: list[dict[str, str]]):
-    """Synthesise fixed lines ahead of time so that they start at once."""
+    """Make fixed lines ahead of time so that they start at once. The first run takes a few minutes."""
+    closing.clear()
     for line in lines:
         for lang, text in line.items():
             if ready() and "{" not in text:
                 for sentence in sentences(text):
-                    _ready_made[lang, sentence, "neutral"] = _run(sentence, lang)
+                    if closing.is_set():
+                        return
+                    # One at a time on the worker, so that a waiting visitor is served in between
+                    _ready_made[lang, sentence, "neutral"] = _worker.submit(_fixed, sentence, lang).result()
 
 
-def mouth_cues(sounds: list[tuple[str, float]], offset: float = 0) -> list[Cue]:
+def _fixed(sentence: str, lang: str, mood: str = "neutral") -> Speech:
+    """A scripted sentence, kept on disk for the next start. Never use this for a visitor's words."""
+    name = hashlib.sha256(json.dumps([sentence, SPELL, lang, MOODS[mood], config.VOICE, STEPS]).encode()).hexdigest()[:20]
+    sound, mouth = (config.MODEL_DIR / "supertonic-3" / "lines" / (name + end) for end in (".pcm", ".json"))
+    if mouth.exists():
+        return sound.read_bytes(), json.loads(mouth.read_text()), _voice.rate
+    pcm, cues, rate = _run(sentence, lang, mood)
+    sound.parent.mkdir(exist_ok=True)
+    sound.write_bytes(pcm)
+    mouth.write_text(json.dumps(cues))  # last, so that a half-written pair is never used
+    return pcm, cues, rate
+
+
+def mouth_cues(sounds: list[tuple[str, float]]) -> list[Cue]:
     """Turn (IPA symbol, length in ms) pairs into mouth shapes with start times."""
     cues: list[Cue] = []
-    at, stressed, onset = offset, 0, None
+    at, stressed, onset, before = 0, 0, None, ""
     for symbol, length in sounds:
         if symbol in "ˈˌ":  # belongs to the vowel that follows
             stressed = int(symbol == "ˈ")
             onset = at
+        elif before + symbol == "r.":  # espeak-ng writes ड़ this way, and it is no pause
+            pass
         elif symbol in "^$.,?!;:।—…":
             cues.append((round(at), "sil", 0))
         else:
@@ -78,32 +115,50 @@ def mouth_cues(sounds: list[tuple[str, float]], offset: float = 0) -> list[Cue]:
                 stressed, onset = 0, None
             # Anything else (length marks, nasalisation, spaces) holds the shape before it.
         at += length
+        before = symbol
     cues.append((round(at), "sil", 0))
     return cues
 
 
+def _trim(speech: np.ndarray, rate: int) -> np.ndarray:
+    """Cut the silence around the speech and bring every sentence to the same loudness."""
+    size = rate // 100
+    level = np.sqrt((speech[: len(speech) // size * size].reshape(-1, size) ** 2).mean(1))
+    heard = np.flatnonzero(level > 0.03 * level.max())
+    speech = speech[max(0, heard[0] - 6) * size:(heard[-1] + 13) * size]
+    gain = min(0.13 / np.sqrt((level[level > 0.2 * level.max()] ** 2).mean()), 0.95 / np.abs(speech).max())
+    fade = np.minimum(1, np.minimum(np.arange(len(speech)), np.arange(len(speech))[::-1]) / size)
+    return speech * gain * fade
+
+
 def _run(sentence: str, lang: str, mood: str = "neutral") -> Speech:
-    # [[ ]] marks raw sounds for Piper, so it must never come from a visitor's words
-    text = sentence.replace("[[", " ").replace("]]", " ")
-    if lang == "en":
-        text = f"[[{english.sounds(text)}]]"
-    lift, slow = MOODS[mood]
-    # The voice is made slower by the same amount, so a higher rate raises the pitch and not the speed
-    rate = round(_voice.config.sample_rate * lift)
-    pcm, cues = b"", []
-    for chunk in _voice.synthesize(text, SynthesisConfig(length_scale=lift * slow * config.PACE[lang]),
-                                   include_alignments=True):
-        if chunk.phoneme_alignments:
-            sounds = [(a.phoneme, a.num_samples * 1000 / rate) for a in chunk.phoneme_alignments]
-            cues += mouth_cues(sounds, len(pcm) / 2 * 1000 / rate)
-        pcm += chunk.audio_int16_bytes
-    return pcm, cues, rate
+    text = re.sub(r"(\d) (?=\d)", r"\1, ", sentence)  # a telephone number, one digit at a time
+    for word, spelling in SPELL.items():
+        text = text.replace(word, spelling)
+    text = text.replace("[[", " ").replace("]]", " ")  # raw sounds for Piper must never come from a visitor's words
+    rate = _voice.rate
+    speech = _trim(_voice.say(text, lang, MOODS[mood]), rate)
+
+    known, sounds = b"", []
+    for chunk in _timing[lang].synthesize(text, include_alignments=True):
+        known += chunk.audio_int16_bytes
+        sounds += [(a.phoneme, a.num_samples) for a in chunk.phoneme_alignments or []]
+    known_rate = _timing[lang].config.sample_rate
+    times = match(np.frombuffer(known, np.int16) / 32768, known_rate, speech, rate)
+    ends = np.cumsum([samples for _, samples in sounds]) * 1000 / known_rate
+    ends = np.interp(ends, np.arange(len(times)) * 10, times)
+    ends[-1] = len(speech) * 1000 / rate
+    lengths = np.diff(ends, prepend=0)
+    cues = mouth_cues([(symbol, length) for (symbol, _), length in zip(sounds, lengths)])
+    return (speech * 32767).astype("<i2").tobytes(), cues, rate
 
 
 async def speak(sentence: str, lang: str, mood: str = "neutral") -> Speech:
     done = _ready_made.get((lang, sentence, mood))
     if done is None:
-        done = await asyncio.get_running_loop().run_in_executor(_worker, _run, sentence, lang, mood)
-        if (lang, sentence, "neutral") in _ready_made:  # a fixed line in a new mood
+        fixed = (lang, sentence, "neutral") in _ready_made  # a fixed line in a new mood
+        make = _fixed if fixed else _run
+        done = await asyncio.get_running_loop().run_in_executor(_worker, make, sentence, lang, mood)
+        if fixed:
             _ready_made[lang, sentence, mood] = done
     return done

@@ -1,4 +1,5 @@
 """Turn taking with stand-in models, then one round trip with the real ones if installed."""
+import asyncio
 import json
 import struct
 import time
@@ -8,7 +9,7 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-from server import config, db, english, llm, stt, tts, vad
+from server import config, db, llm, stt, supertonic, tts, vad
 from server.gates import door
 from server.main import app
 
@@ -245,7 +246,22 @@ def test_real_voice_is_heard_by_the_real_models(lang, sentence):
     assert SequenceMatcher(None, text, sentence).ratio() > 0.8, text
 
 
-def test_english_is_spelled_in_sounds_that_the_hindi_voice_knows():
-    said = english.sounds("I am Dehleez, with Asha, for 500 rupees. City doors, whose judge? Think of the vision.")
-    assert "dˌəhəlˈiːz, ʋɪd" in said and "ˈaːʃaː" in said and "ɾuːpˈiːz" in said
-    assert not set(said) & set("ɹwvðθæɚɑʒɐᵻ")
+def test_lips_find_their_place_in_another_recording():
+    """The same tones, said at another pace, must be matched up to within 40 ms."""
+    def tones(lengths, rate):
+        return np.concatenate([np.sin(np.arange(int(s * rate)) * 2 * np.pi * hz / rate) if hz else np.zeros(int(s * rate))
+                               for s, hz in zip(lengths, (0, 300, 900, 0, 2200, 500, 0))])
+    slow, fast = (0.2, 0.3, 0.2, 0.2, 0.3, 0.4, 0.2), (0.05, 0.2, 0.2, 0.1, 0.15, 0.3, 0.1)
+    times = supertonic.match(tones(slow, 22050), 22050, tones(fast, 44100), 44100)
+    found = np.interp(np.cumsum(slow)[:-1] * 1000, np.arange(len(times)) * 10, times)
+    assert np.abs(found - np.cumsum(fast)[:-1] * 1000).max() < 40
+
+
+def test_visitor_words_never_reach_the_disk(monkeypatch):
+    monkeypatch.setattr(tts, "_fixed", lambda *_: pytest.fail("a visitor's words were kept"))
+    monkeypatch.setattr(tts, "_run", lambda *_: (b"", [], 44100))
+    asyncio.run(tts.speak("Asha Verma, with a parcel.", "en"))
+
+
+def test_hindi_flap_is_not_a_pause():
+    assert [c[1] for c in tts.mouth_cues([("o", 50), ("r", 30), (".", 30), ("n", 40)])] == ["OH", "RR", "DD", "sil"]

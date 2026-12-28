@@ -31,8 +31,7 @@ STT_MODEL = os.getenv("STT_MODEL", "whisper-small")  # folder name inside MODEL_
 STT_DEVICE = os.getenv("STT_DEVICE", "auto")  # auto, cuda, mps (Apple GPU) or cpu
 STT_THREADS = int(os.getenv("STT_THREADS", "4"))
 STT_TIMEOUT = float(os.getenv("STT_TIMEOUT", "8"))
-VOICE = os.getenv("VOICE", "hi_IN-rohan-medium")  # speaks both languages; a file name inside MODEL_DIR/piper
-PACE = {"hi": float(os.getenv("PACE_HI", "1.15")), "en": float(os.getenv("PACE_EN", "1.05"))}  # above 1 is slower
+VOICE = os.getenv("VOICE", "M1")  # a Supertonic speaker, M1 to M5 or F1 to F5; speaks both languages
 
 # Turn detection. Raise the BARGE_IN values if Dehleez interrupts himself on loud speakers.
 END_SILENCE_MS = int(os.getenv("END_SILENCE_MS", "600"))

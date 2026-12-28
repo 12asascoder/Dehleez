@@ -35,6 +35,7 @@ async def lifespan(app):
     jobs = [asyncio.create_task(asyncio.to_thread(load_models)),
             asyncio.create_task(llm.warm_up()), asyncio.create_task(delete_old_messages())]
     yield
+    tts.closing.set()
     for job in jobs:
         job.cancel()
 
