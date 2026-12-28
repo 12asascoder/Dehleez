@@ -77,8 +77,7 @@ const loop = (attribute, values, extra = "") =>
   `<animate attributeName="${attribute}" dur="${dur}" repeatCount="indefinite" values="${values.join(";")}"${extra}/>`;
 
 // Visible only between the given times
-function shown(spans, animated) {
-  if (!animated) return "";
+function shown(spans) {
   const steps = [[0, 0]];
   for (const [from, to] of spans) steps.push([from, 1], [to, 0]);
   if (steps[1][0] === 0) steps.shift();
@@ -90,39 +89,36 @@ const css = readFileSync(`${root}web/styles.css`, "utf8");
 const faceCss = css.slice(css.indexOf("/* ---------- the face"), css.indexOf("[data-state=\"listening\"] .head"))
   .replace(/\[data-mood[^}]*}\n/g, "").replace(/\.head, \.brow[^}]*}\n/, "");
 
-function face(animated) {
+function face() {
   const FRAME = 60;
   const frames = [];
   for (let t = 0; t <= total; t += FRAME) frames.push(poseAt(cues, t));
-  const still = animated ? frames[0] : poseAt([[0, "EH", 0]], 0);
-  const drawn = (animated ? frames : [still]).map(({ pose }) => draw(pose, 1));
+  const drawn = frames.map(({ pose }) => draw(pose, 1));
   const short = (path) => path.replace(/(\d+\.\d)\d/g, "$1");
-  let svg = page.slice(page.indexOf('<svg class="face"'), page.indexOf("</svg>") + 6);
+  let svg = page.slice(page.indexOf('<svg class="face"'), page.indexOf("</svg>", page.indexOf('<svg class="face"')) + 6);
   const names = { inner: "inner", cavity: "inner" };
   svg = svg.replace(/<path([^>]*)data-part="(\w+)"([^>]*)\/>/g, (_, before, part, after) => {
     const paths = drawn.map((shape) => short(shape[names[part] ?? part]));
-    return `<path${before}${after} d="${paths[0]}">${animated ? loop("d", paths) : ""}</path>`;
+    return `<path${before}${after} d="${paths[0]}">${loop("d", paths)}</path>`;
   });
-  if (animated) {
-    let nod = 0;
-    const nods = frames.map(({ stress }, i) => {
-      nod += (stress - nod) * 0.42;
-      const listening = parts.some((p) => p.state === "listening" && i * FRAME > p.from && i * FRAME < p.to);
-      return [nod * 2.6, listening ? 3 : 0];
-    });
-    let tilt = 0;
-    const move = (values, type) => `<animateTransform attributeName="transform" type="${type}" additive="sum" dur="${dur}" repeatCount="indefinite" values="${values.join(";")}"/>`;
-    svg = svg.replace('<g data-part="nod">', `<g>${move(nods.map(([y]) => `0 ${y.toFixed(1)}`), "translate")}${move(nods.map(([, want]) => {
-      tilt += (want - tilt) * 0.2;
-      return `${tilt.toFixed(2)} 160 240`;
-    }), "rotate")}`);
-    let glance = 0;
-    svg = svg.replace('<g class="pupils">', `<g>${move(frames.map((_, i) => {
-      const thinking = parts.some((p) => p.state === "thinking" && i * FRAME > p.from && i * FRAME < p.to);
-      glance += ((thinking ? 1 : 0) - glance) * 0.45;
-      return `${(glance * 6).toFixed(1)} ${(-glance * 4).toFixed(1)}`;
-    }), "translate")}`);
-  }
+  let nod = 0;
+  const nods = frames.map(({ stress }, i) => {
+    nod += (stress - nod) * 0.42;
+    const listening = parts.some((p) => p.state === "listening" && i * FRAME > p.from && i * FRAME < p.to);
+    return [nod * 2.6, listening ? 3 : 0];
+  });
+  let tilt = 0;
+  const move = (values, type) => `<animateTransform attributeName="transform" type="${type}" additive="sum" dur="${dur}" repeatCount="indefinite" values="${values.join(";")}"/>`;
+  svg = svg.replace('<g data-part="nod">', `<g>${move(nods.map(([y]) => `0 ${y.toFixed(1)}`), "translate")}${move(nods.map(([, want]) => {
+    tilt += (want - tilt) * 0.2;
+    return `${tilt.toFixed(2)} 160 240`;
+  }), "rotate")}`);
+  let glance = 0;
+  svg = svg.replace('<g class="pupils">', `<g>${move(frames.map((_, i) => {
+    const thinking = parts.some((p) => p.state === "thinking" && i * FRAME > p.from && i * FRAME < p.to);
+    glance += ((thinking ? 1 : 0) - glance) * 0.45;
+    return `${(glance * 6).toFixed(1)} ${(-glance * 4).toFixed(1)}`;
+  }), "translate")}`);
   return svg.replace(/<g class="hand">[\s\S]*?<\/g>/, "").replace(/ data-\w+="[^"]*"/g, "")
     .replace('class="face"', 'x="582" y="196" width="246" height="262"').replace(/ role="img"| aria-label="[^"]*"/g, "");
 }
@@ -165,15 +161,15 @@ function hero() {
   const label = { speaking: "Speaking", listening: "Listening", thinking: "Thinking" };
   const states = Object.keys(label).map((state) => {
     const spans = parts.filter((p) => p.state === state).map((p) => [p.from, p.to]);
-    return `<g opacity="0">${shown(spans, true)}<circle cx="66" cy="331" r="6" fill="${state === "listening" ? "#215148" : "#c3702c"}"/><text x="82" y="337" font-size="16" font-weight="600" class="sans dark">${label[state]}</text></g>`;
+    return `<g opacity="0">${shown(spans)}<circle cx="66" cy="331" r="6" fill="${state === "listening" ? "#215148" : "#c3702c"}"/><text x="82" y="337" font-size="16" font-weight="600" class="sans dark">${label[state]}</text></g>`;
   }).join("");
   const captions = scene.map((line) => {
     const part = parts.find((p) => p.line === line);
     const until = line === scene.at(-1) ? total - 300 : line.who === "you" ? part.to + THINK : part.to + 250;
-    return `<g opacity="0">${shown([[part.from, until]], true)}<text x="58" y="374" font-size="14" font-weight="600" class="sans ${line.who === "you" ? "rust" : "soft"}">${line.who === "you" ? "Visitor" : "Dehleez"}</text>`
+    return `<g opacity="0">${shown([[part.from, until]])}<text x="58" y="374" font-size="14" font-weight="600" class="sans ${line.who === "you" ? "rust" : "soft"}">${line.who === "you" ? "Visitor" : "Dehleez"}</text>`
       + wrap(line.text, 36).map((row, i) => `<text x="58" y="${402 + i * 28}" font-size="21" class="sans dark">${row}</text>`).join("") + "</g>";
   }).join("");
-  const bars = `<g opacity="0">${shown(parts.filter((p) => p.state === "listening").map((p) => [p.from, p.to]), true)}${
+  const bars = `<g opacity="0">${shown(parts.filter((p) => p.state === "listening").map((p) => [p.from, p.to]))}${
     Array.from({ length: 14 }, (_, i) => {
       const heights = [0, 1, 2, 3, 4].map((k) => 5 + Math.round(20 * Math.abs(Math.sin(i * 1.7 + k * 2.3))));
       heights.push(heights[0]);
@@ -196,7 +192,7 @@ ${faceCss.replace(/\.blink[^}]*}\n/g, "")}    .lids { transition: none; animatio
   <defs><linearGradient id="leaf"><stop stop-color="#092b24"/><stop offset=".5" stop-color="#266556"/><stop offset="1" stop-color="#083630"/></linearGradient>
   <clipPath id="arch"><path d="${opening}"/></clipPath><clipPath id="page"><rect width="960" height="540" rx="20"/></clipPath></defs>
   <g clip-path="url(#page)"><image href="data:image/webp;base64,${gate}" width="960" height="540" preserveAspectRatio="none"/>
-  <g clip-path="url(#arch)">${face(true)}</g>
+  <g clip-path="url(#arch)">${face()}</g>
   ${leaf(false)}${leaf(true)}${sparks}
   <text x="56" y="128" font-size="66" letter-spacing="-3.4" class="serif dark">One doorkeeper.</text>
   <text x="56" y="194" font-size="66" letter-spacing="-3" font-style="italic" class="serif rust">Four gates.</text>
