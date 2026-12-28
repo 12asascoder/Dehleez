@@ -185,7 +185,7 @@ A server without a GPU answers more slowly than a recent Mac.
 
 ## Speed
 
-On an Apple M3 Pro, replies started a median of 0.7 s after an English speaker stopped and 0.6 s after a Hindi one, and 1.2 to 2.0 s without the GPU. These were measured with synthetic voices. The delay includes the 0.6 s of silence that tells him you have finished.
+On an Apple M3 Pro, replies started a median of 0.7 s after an English speaker stopped and 0.6 s after a Hindi one, with fixed lines prepared in advance. A sentence that contains a visitor's name is made on the spot and took 1.5 s. Computers without a GPU are slower and have not been measured with this voice. The first start spends a few minutes preparing his lines, and replies are slower until it finishes. These were measured with synthetic voices. The delay includes the 0.6 s of silence that tells him you have finished.
 
 After changing the face, the voice or the door's lines, redraw the pictures with `node docs/make-art.mjs` and record the demo on the project page again with `python docs/make-demo.py`. Both need a Mac.
 
