@@ -79,7 +79,7 @@ class Door(Gate):
 
     def open(self) -> Reply:
         self.expects = "name"
-        self.last = Reply([(GREETING, {})])
+        self.last = Reply([(GREETING, {})], "warm")
         return self.last
 
     def question(self):
@@ -108,7 +108,7 @@ class Door(Gate):
                 return self._save()
             case "offer_message":
                 if intent == "no":
-                    return Reply([(NO_MESSAGE, {})], done=True)
+                    return Reply([(NO_MESSAGE, {})], "warm", done=True)
                 if intent == "yes":
                     return self._ask("message")
                 self.details["message"] = said
@@ -119,7 +119,7 @@ class Door(Gate):
             case "confirm_message":
                 if intent == "yes":
                     db.add_to_message(self.saved, message=self.details["message"])
-                    return Reply([(MESSAGE_SAVED, {})], done=True)
+                    return Reply([(MESSAGE_SAVED, {})], "warm", done=True)
                 return self._ask("message") if intent == "no" else None
             case "reason":
                 self.details["reason"] = said
@@ -176,7 +176,7 @@ class Door(Gate):
         item = db.message(message_id) or {}  # the resident may clear the log at any moment
         if delivered:
             self.expects, self.watching, self.patience = "wait", message_id, config.REPLY_SECONDS
-            return Reply([(SENT, {})])
+            return Reply([(SENT, {})], "warm")
         if item.get("wants_human"):
             return Reply([(HUMAN, {})], "concerned", done=True)
         self.expects = "offer_message"
@@ -188,7 +188,8 @@ class Door(Gate):
             return None
         self.watching = None
         if item:
-            return Reply([(ANSWERS[item["answer"]], {})], done=True)
+            return Reply([(ANSWERS[item["answer"]], {})],
+                         "concerned" if item["answer"] in ("later", "decline") else "warm", done=True)
         self.expects = "offer_message"
         return Reply([(NO_ANSWER, {}), *self.question()], "concerned")
 

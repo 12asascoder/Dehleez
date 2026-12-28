@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-from server import config, db, kokoro, llm, stt, tts, vad
+from server import config, db, english, llm, stt, tts, vad
 from server.gates import door
 from server.main import app
 
@@ -101,11 +101,10 @@ def session(monkeypatch, tmp_path):
         return stt.heard
 
     monkeypatch.setattr(stt, "_run", fake)
-    monkeypatch.setattr(tts, "ready", lambda lang: True)
-    monkeypatch.setattr(tts, "rate", lambda lang: 22050)
+    monkeypatch.setattr(tts, "ready", lambda: True)
 
-    async def speak(sentence, lang):
-        return bytes(22050 * 2), [(0, "sil", 0)]  # one second
+    async def speak(sentence, lang, mood):
+        return bytes(22050 * 2), [(0, "sil", 0)], 22050  # one second
 
     monkeypatch.setattr(tts, "speak", speak)
     with TestClient(app).websocket_connect("/ws", headers=ORIGIN) as ws:
@@ -231,11 +230,11 @@ def test_real_voice_is_heard_by_the_real_models(lang, sentence):
     if not stt.ready():
         stt.load()
         tts.load()
-    speech, cues = tts._run(sentence, lang)
+    speech, cues, rate = tts._run(sentence, lang)
     pcm = np.frombuffer(speech, dtype=np.int16)
     assert len({shape for _, shape, _ in cues}) >= 6
-    assert abs(cues[-1][0] - len(pcm) * 1000 / tts.rate(lang)) < 2  # timings match the audio
-    at_16k = np.interp(np.arange(0, len(pcm), tts.rate(lang) / vad.RATE), np.arange(len(pcm)), pcm)
+    assert abs(cues[-1][0] - len(pcm) * 1000 / rate) < 2  # timings match the audio
+    at_16k = np.interp(np.arange(0, len(pcm), rate / vad.RATE), np.arange(len(pcm)), pcm)
     stream = at_16k.astype("<i2").tobytes() + QUIET * 25
     ears, turn = vad.Ears(vad.silero()), None
     for event in ears.feed(stream):
@@ -246,9 +245,7 @@ def test_real_voice_is_heard_by_the_real_models(lang, sentence):
     assert SequenceMatcher(None, text, sentence).ratio() > 0.8, text
 
 
-@pytest.mark.skipif(not (config.MODEL_DIR / "kokoro" / "model.onnx").exists(), reason="models not installed")
-def test_english_names_and_the_word_i_are_spelled_out():
-    voice = kokoro.Kokoro(config.MODEL_DIR / "kokoro", "bm_george")
-    said = voice.spell("I am Dehleez, with Asha, for 500 rupees. I cannot say.")
-    assert said.startswith("ˌI æm dɛhlˈiːz, ") and "ˈɑːʃə" in said and "ɹuːpˈiːz" in said and ". ˌI k" in said
-    assert set(said) <= set(voice.symbols)
+def test_english_is_spelled_in_sounds_that_the_hindi_voice_knows():
+    said = english.sounds("I am Dehleez, with Asha, for 500 rupees. City doors, whose judge? Think of the vision.")
+    assert "dəɦlˈiːz, ʋɪd" in said and "ˈaːʃaː" in said and "ɾuːpˈiːz" in said
+    assert not set(said) & set("ɹwvðθæɚɑʒɐᵻ")

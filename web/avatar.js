@@ -79,7 +79,7 @@ function frame(now) {
     moved = Math.max(moved, Math.abs(target[i] - value));
     return value + (target[i] - value) * ease;
   });
-  const wantedSmile = face.dataset.mood === "neutral" ? 1 : -0.9;
+  const wantedSmile = ["neutral", "warm"].includes(face.dataset.mood) ? 1 : -0.9;
   smile += (wantedSmile - smile) * (1 - Math.exp(-elapsed / 120));
   nod += (stress - nod) * (1 - Math.exp(-elapsed / 110));
 

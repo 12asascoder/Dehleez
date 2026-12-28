@@ -27,10 +27,11 @@ FRAME = 1024  # bytes, 32 ms
 
 
 def spoken(lang, sentence):
-    pcm = np.frombuffer(tts._run(sentence, lang)[0], dtype=np.int16)
+    speech, _, rate = tts._run(sentence, lang)
+    pcm = np.frombuffer(speech, dtype=np.int16)
     # Trim trailing silence, so that "last word" means the last word
     pcm = pcm[: np.flatnonzero(np.abs(pcm.astype(int)) > 300)[-1]]
-    times = np.arange(0, len(pcm), tts.rate(lang) / 16000)
+    times = np.arange(0, len(pcm), rate / 16000)
     return np.interp(times, np.arange(len(pcm)), pcm).astype("<i2").tobytes()
 
 

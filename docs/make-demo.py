@@ -98,7 +98,7 @@ class Walk:
 
     def spoken(self, reply):
         text = reply.text(self.lang)
-        return {"text": text, "mood": reply.mood, "audio": [clip(s, self.lang) for s in tts.sentences(text)]}
+        return {"text": text, "mood": reply.mood, "audio": [clip(s, self.lang, reply.mood) for s in tts.sentences(text)]}
 
     async def start(self):
         db.clear()
@@ -185,18 +185,18 @@ class Walk:
 clips = {}
 
 
-def clip(sentence, lang):
-    name = hashlib.sha256(f"{lang}:{sentence}".encode()).hexdigest()[:12]
-    clips.setdefault(name, (sentence, lang))
+def clip(sentence, lang, mood):
+    name = hashlib.sha256(f"{lang}:{mood}:{sentence}".encode()).hexdigest()[:12]
+    clips.setdefault(name, (sentence, lang, mood))
     return name
 
 
-def record(name, sentence, lang):
+def record(name, sentence, lang, mood):
     """One small AAC file per sentence, which every browser can play."""
-    pcm, cues = tts._run(sentence, lang)
+    pcm, cues, rate = tts._run(sentence, lang, mood)
     with tempfile.NamedTemporaryFile(suffix=".wav") as wav:
         with wave.open(wav.name, "wb") as out:
-            out.setnchannels(1), out.setsampwidth(2), out.setframerate(tts.rate(lang))
+            out.setnchannels(1), out.setsampwidth(2), out.setframerate(rate)
             out.writeframes(pcm)
         subprocess.run(["afconvert", "-f", "m4af", "-d", "aac", "-b", "48000", wav.name, OUT / f"{name}.m4a"], check=True)
     return cues
@@ -226,7 +226,7 @@ async def main():
     tts.load()
     cues = {name: record(name, *what) for name, what in sorted(clips.items())}
     for lang, gates in walks.items():
-        mine = {name: cues[name] for name, (_, spoken) in clips.items() if spoken == lang}
+        mine = {name: cues[name] for name, (_, spoken, _) in clips.items() if spoken == lang}
         (OUT / f"{lang}.json").write_text(json.dumps({"now": NOW, "gates": gates, "cues": mine}, ensure_ascii=False,
                                                      separators=(",", ":")), "utf-8")
 

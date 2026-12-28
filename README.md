@@ -22,7 +22,7 @@ You need a Mac or Linux computer with Python 3.12 or newer, 8 GB of memory and a
 ./start.sh
 ```
 
-The first start downloads about 640 MB of speech models. Then open <http://localhost:8000>, allow the microphone and say hello.
+The first start downloads about 550 MB of speech models. Then open <http://localhost:8000>, allow the microphone and say hello.
 
 [Ollama](https://ollama.com/download) is optional. It runs a small language model (about 3 GB more) that helps with unusual phrasing. Without it, Dehleez understands visitors by rules alone.
 
@@ -32,7 +32,7 @@ ollama pull qwen3.5:2b
 
 ## How one turn works
 
-<p align="center"><img src="docs/how-it-works.svg" width="100%" alt="Microphone, Silero VAD, Whisper, rules, Kokoro or Piper, lips. A small language model helps the rules and never decides."></p>
+<p align="center"><img src="docs/how-it-works.svg" width="100%" alt="Microphone, Silero VAD, Whisper, rules, Piper, lips. A small language model helps the rules and never decides."></p>
 
 You can interrupt him at any time. He stops and listens.
 
@@ -150,7 +150,7 @@ sudo cp /opt/dehleez/Caddyfile /etc/caddy/Caddyfile && sudo systemctl reload cad
 sudo cp /opt/dehleez/dehleez.service /etc/systemd/system/ && sudo systemctl enable --now dehleez
 ```
 
-7. Check it. `/health` should show that listening and both voices are ready:
+7. Check it. `/health` should show that listening and the voice is ready:
 
 ```bash
 curl https://your.domain/health
@@ -194,8 +194,7 @@ After changing the face, the voice or the door's lines, redraw the pictures with
 | Part | Licence |
 | --- | --- |
 | Piper (`piper-tts`) | GPL-3.0 |
-| Voice `hi_IN-rohan-medium` | IIT Madras voice licence, see its model card |
-| English voice: Kokoro 82M, `bm_george`. Also heard on the project page | Apache-2.0 |
+| Voice `hi_IN-rohan-medium`, for both languages. Also heard on the project page | IIT Madras voice licence, see its model card |
 | faster-whisper, CTranslate2, Whisper small, Silero VAD, ONNX Runtime, RapidFuzz, FastAPI | MIT |
 | Segno (QR codes) | BSD-3-Clause |
 | Qwen3.5 2B, Gemma 4 E2B | Apache-2.0 |

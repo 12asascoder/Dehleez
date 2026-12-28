@@ -43,7 +43,7 @@ class Call(Gate):
 
     def open(self) -> Reply:
         self.expects = "name"
-        self.last = Reply([(GREETING, {})])
+        self.last = Reply([(GREETING, {})], "warm")
         return self.last
 
     async def hear(self, text):
@@ -120,7 +120,7 @@ class Call(Gate):
     def alerted(self, message_id, delivered):
         if self._fraud:
             return Reply([(FRAUD, {})], "refusing", done=True)
-        return Reply([(SENT if delivered else SAVED, {})], done=True)
+        return Reply([(SENT if delivered else SAVED, {})], "warm", done=True)
 
     def call_human(self):
         if not self.saved:

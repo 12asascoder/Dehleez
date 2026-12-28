@@ -7,7 +7,6 @@ cd "$(dirname "$0")"
 VENV="${VENV:-$HOME/.venvs/dehleez}"
 MODEL_DIR="${MODEL_DIR:-$HOME/.local/share/dehleez/models}"
 WHISPER=https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120
-KOKORO=https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/resolve/dd4401a9add81ac692d20e240d22ec9dda82cc29
 PIPER=https://huggingface.co/rhasspy/piper-voices/resolve/6992629d6fdfcf57cbf19cae34e747a532a390f6
 
 PYTHON=""
@@ -54,13 +53,6 @@ voice() { # folder name sha256
 }
 voice hi/hi_IN/rohan/medium hi_IN-rohan-medium \
   e82106e40596a508ee0fabea75cdcd0386cb2a7df87a26e81aef9b08d79eb592
-for file in \
-  "onnx/model_quantized.onnx model.onnx c0c02b3299fd97c34ea92a98e6d41eaa1a739c8f77bf685aac34bd7b34c1132c" \
-  "voices/bm_george.bin bm_george.bin c4b235a4c1f2cd3b939fed08b899ce9385638b763f7b73a59616c4fc9bd6c9bc" \
-  "tokenizer.json tokenizer.json 77a02c8e164413299b4b4c403b14f8e0e1c1b727db4d46a09d6327b861060a34"; do
-  read -r from to sum <<< "$file"
-  fetch "$KOKORO/$from" "$MODEL_DIR/kokoro/$to" "$sum"
-done
 
 [ -f .env ] || cp .env.example .env
 if ! grep -q '^RESIDENT_PASSWORD=..*' .env; then

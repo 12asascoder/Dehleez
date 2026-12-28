@@ -66,7 +66,7 @@ async def denied(request, reason):
 
 @app.get("/health")
 async def health():
-    return {"ok": True, "stt": stt.ready(), "tts": {lang: tts.ready(lang) for lang in config.VOICES}}
+    return {"ok": True, "stt": stt.ready(), "tts": tts.ready()}
 
 
 app.include_router(resident.router)

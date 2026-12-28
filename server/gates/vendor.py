@@ -34,7 +34,7 @@ class Vendor(Gate):
 
     def open(self) -> Reply:
         self.expects = "vendor"
-        self.last = Reply([(GREETING, {})])
+        self.last = Reply([(GREETING, {})], "warm")
         return self.last
 
     def question(self):
@@ -78,7 +78,7 @@ class Vendor(Gate):
         item = db.message(message_id) or {"gate": ""}
         if item["gate"] == "vendor" and not item.get("wants_human"):
             if not item["matches"]:
-                return Reply([(NONE, {})], done=True)
+                return Reply([(NONE, {})], "warm", done=True)
             return Reply([(POSSIBLE, item["matches"][0]), (SENT if delivered else SAVED, {})], "concerned", done=True)
         return Reply([(HUMAN, {})], done=True)
 

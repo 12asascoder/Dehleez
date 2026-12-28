@@ -46,7 +46,7 @@ export function queue(buffer, mouth) {
   source.connect(speaker);
   const at = Math.max(context.currentTime + 0.02, endsAt);
   source.start(at);
-  endsAt = at + buffer.duration + 0.12; // a breath between sentences
+  endsAt = at + buffer.duration + 0.22; // a breath between sentences
   playing.add(source);
   source.onended = () => playing.delete(source);
   cues = cues.concat(mouth.map(([ms, shape, stress]) => [at * 1000 + ms, shape, stress]));

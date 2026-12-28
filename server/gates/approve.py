@@ -47,7 +47,7 @@ class Approve(Gate):
             self.last = Reply([(GREETING, {}), (NO_VENDOR, {})], "concerned", done=True)
             return self.last
         self.expects = "vendor"  # do not name the vendors: anyone may be listening
-        self.last = Reply([(GREETING, {}), *self.question()])
+        self.last = Reply([(GREETING, {}), *self.question()], "warm")
         return self.last
 
     def question(self):
@@ -103,7 +103,7 @@ class Approve(Gate):
         if self.state == "held":
             return Reply([(HELD, {})], "concerned")
         self.watching = None
-        line, mood = {"approved": (APPROVED, "neutral"), "denied": (DENIED, "refusing"),
+        line, mood = {"approved": (APPROVED, "warm"), "denied": (DENIED, "refusing"),
                       "expired": (EXPIRED, "concerned")}[self.state]
         return Reply([(line, {})], mood, done=True)
 

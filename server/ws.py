@@ -166,7 +166,7 @@ class Session:
                 self.answer(self.human())
             case End():
                 await self.interrupt()
-                await self.say(Reply([(engine.GOODBYE, {})], done=True))
+                await self.say(Reply([(engine.GOODBYE, {})], "warm", done=True))
                 return False
             case _:
                 await self.ws.send_json({"type": "error", "code": "bad_message"})
@@ -280,7 +280,7 @@ class Session:
             self.waiter = asyncio.create_task(self.wait_for_resident(watching))
         lang = self.lang
         text = reply.text(lang)
-        voice = tts.ready(lang)
+        voice = tts.ready()
         self.say_id += 1
         say_id = self.say_id
         await self.ws.send_json({"type": "say", "id": say_id, "text": text, "lang": lang,
@@ -288,8 +288,7 @@ class Session:
         if voice:
             for sentence in tts.sentences(text):
                 begun = time.monotonic()
-                pcm, cues = await tts.speak(sentence, lang)
-                rate = tts.rate(lang)
+                pcm, cues, rate = await tts.speak(sentence, lang, reply.mood)
                 await self.ws.send_json({"type": "mouth", "id": say_id, "cues": cues})
                 # Header: which line this belongs to, and its sample rate
                 await self.ws.send_bytes(struct.pack("<II", say_id, rate) + pcm)
@@ -337,7 +336,7 @@ class Session:
             if busy or quiet < config.QUIET_PROMPT_SECONDS or (self.gate and self.gate.watching):
                 continue
             if self.nudged:
-                self.answer(self.say(Reply([(engine.GOODBYE, {})], done=True)))
+                self.answer(self.say(Reply([(engine.GOODBYE, {})], "warm", done=True)))
                 return
             self.nudged = True
             self.answer(self.say(Reply([(engine.STILL_THERE, {})])))
