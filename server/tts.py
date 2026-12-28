@@ -35,7 +35,7 @@ MOODS = {"neutral": 0.8, "warm": 0.83, "concerned": 0.75, "refusing": 0.76}
 TIMING = {"en": "en_GB-northern_english_male-medium", "hi": "hi_IN-rohan-medium"}
 
 # Words that the voice says better when they are spelled another way
-SPELL = {"एआई": "ए आई", "कृपया": "क्रिपया"}
+SPELL = {"एआई": "ए आई", "कृपया": "क्रिपया", "Dehleez": "दहलीज़"}
 
 # The voice stumbles over digits in Hindi, so they are written out
 HINDI = """शून्य एक दो तीन चार पाँच छह सात आठ नौ दस ग्यारह बारह तेरह चौदह पंद्रह सोलह सत्रह अठारह उन्नीस
@@ -154,11 +154,12 @@ def _run(sentence: str, lang: str, mood: str = "neutral") -> Speech:
     text = re.sub(r"(\d) (?=\d)", r"\1, ", sentence)  # a telephone number, one digit at a time
     if lang == "hi":
         text = re.sub(r"[0-9]+", lambda digits: hindi_number(digits[0]), text)
-    for word, spelling in SPELL.items():
-        text = text.replace(word, spelling)
     text = text.replace("[[", " ").replace("]]", " ")  # raw sounds for Piper must never come from a visitor's words
     rate = _voice.rate
-    speech = _trim(_voice.say(text, lang, MOODS[mood]), rate)
+    spelled = text  # for the voice only: Piper, which times the lips, reads the plain words
+    for word, spelling in SPELL.items():
+        spelled = spelled.replace(word, spelling)
+    speech = _trim(_voice.say(spelled, lang, MOODS[mood]), rate)
 
     known, sounds = b"", []
     for chunk in _timing[lang].synthesize(text, include_alignments=True):
