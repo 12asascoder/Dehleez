@@ -335,6 +335,7 @@ code { font: 15px ui-monospace, Menlo, monospace; background: #102c2812; border-
   .panel h1 { font-size: 22px; }
   #controls { grid-template-columns: 1fr 1fr; }
   #controls #stop { grid-column: 1 / -1; }
+  [data-site="pages"] #controls { grid-template-columns: 1fr; }
 }
 
 /* ---------- the face ---------- */

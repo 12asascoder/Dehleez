@@ -7,7 +7,7 @@ GREETING = {"en": "Welcome. I am Dehleez, an AI doorkeeper. May I have your name
             "hi": "नमस्ते। मैं दहलीज़ हूँ, एक एआई दरबान। आपका शुभ नाम?"}
 ASK = {
     "name": {"en": "May I have your name?", "hi": "आपका शुभ नाम?"},
-    "purpose": {"en": "Thank you. What brings you here?", "hi": "धन्यवाद। आप किस काम से आए हैं?"},
+    "purpose": {"en": "What brings you here?", "hi": "आप किस काम से आए हैं?"},
     "company": {"en": "Which company is it from?", "hi": "यह किस कंपनी से है?"},
     "company_service": {"en": "Which company are you from?", "hi": "आप किस कंपनी से हैं?"},
     "resident": {"en": "Who are you here to see?", "hi": "आप किनसे मिलने आए हैं?"},
@@ -26,6 +26,7 @@ CONFIRM = {
     "other": {"en": "{name}. You said: {reason}. Is that right?",
               "hi": "{name}। आपने कहा: {reason}। क्या यह सही है?"},
 }
+THANKS = {"en": "Thank you.", "hi": "धन्यवाद।"}
 FIX = {"en": "Which part is wrong, the name or {other}?", "hi": "क्या गलत है, नाम या {other}?"}
 FIX_WORDS = {
     "company": {"en": "the company", "hi": "कंपनी"},
@@ -54,7 +55,7 @@ NO_SALES = {"en": "Thank you for coming, but I do not accept sales visits here. 
 HUMAN = {"en": "I cannot connect you to a person right now. I have saved your request. Goodbye.",
          "hi": "मैं अभी आपको किसी इंसान से जोड़ नहीं सकता। मैंने आपका अनुरोध सहेज लिया है। नमस्ते।"}
 
-LINES = [GREETING, *ASK.values(), SAY_PURPOSE, SAY_YES_NO, SAY_NAME, SAVED, SAVED_DELIVERY, MESSAGE_SAVED,
+LINES = [GREETING, THANKS, *ASK.values(), SAY_PURPOSE, SAY_YES_NO, SAY_NAME, SAVED, SAVED_DELIVERY, MESSAGE_SAVED,
          NO_MESSAGE, NO_SALES, HUMAN, {"en": "Is that right?", "hi": "क्या यह सही है?"},
          {"en": "Shall I save it?", "hi": "क्या इसे सहेज लूँ?"}]
 
@@ -144,7 +145,8 @@ class Door(Gate):
 
     def _ask(self, what: str) -> Reply:
         self.expects = what
-        return Reply(self.question())
+        thanks = [(THANKS, {})] if what == "purpose" else []  # for the name just given
+        return Reply([*thanks, *self.question()])
 
     def _save(self) -> Reply:
         self.saved = db.save_message("door", self._summary())

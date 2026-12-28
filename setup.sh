@@ -57,4 +57,7 @@ voice en/en_GB/northern_english_male/medium en_GB-northern_english_male-medium \
   41199d55776c142c151e018cf77bea80ca5f01b7b834f81cd781df5b751bf2fb
 
 [ -f .env ] || cp .env.example .env
+
+echo "Optional: Ollama (https://ollama.com/download) helps with unusual phrasing. Get its model with:"
+echo "  ollama pull $(sed -n 's/^LLM_MODEL=//p' .env.example)"
 echo "Ready. Start with: $VENV/bin/python -m server.main"
