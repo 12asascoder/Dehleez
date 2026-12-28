@@ -9,10 +9,11 @@ from piper_tts.phonemize_espeak import ESPEAK_LOCK, EspeakPhonemizer
 
 # Names and words that espeak-ng guesses wrong, in the sounds of the voice
 SAY = {
-    "dehleez": "dəɦlˈiːz", "asha": "ˈaːʃaː", "meera": "mˈiːɾaː", "rohan": "ɾˈoːɦən", "dev": "dˈeːʋ", "rao": "ɾˈaːʊ",
-    "verma": "ʋˈəɾmaː", "sharma": "ʃˈəɾmaː", "nivaro": "nɪʋˈaːɾoː", "nivara": "nɪʋˈaːɾaː", "nivaara": "nɪʋˈaːɾaː",
-    "rivan": "ɾɪʋˈaːn", "daroo": "daːɾˈuː", "daro": "dˈaːɾoː", "rupee": "ɾuːpˈiː", "rupees": "ɾuːpˈiːz",
-    "delhivery": "dɛːlˈɪʋəɾiː", "india": "ˈɪɳɖɪjaː",
+    "dehleez": "dˌəhəlˈiːz", "asha": "ˈaːʃaː", "meera": "mˈiːɾaː", "rohan": "ɾˈoːhən", "dev": "dˈeːʋ", "rao": "ɾˈaːʋ",
+    "verma": "ʋˈʌɾmaː", "sharma": "ʃˈʌɾmaː", "nivaro": "nɪʋˈaːɾoː", "nivara": "nɪʋˈaːɾaː", "nivaara": "nɪʋˈaːɾaː",
+    "rivan": "ɾɪʋˈaːn", "daroo": "dˈaːɾuː", "daro": "dˈaːɾoː", "rupee": "ɾuːpˈiː", "rupees": "ɾuːpˈiːz",
+    "delhivery": "dɛːlˈɪʋəɾiː", "india": "ˈɪɳɖɪjaː", "welcome": "ʋˈeːlkəm", "goodbye": "ɡˌʊɖbˈaːɪ",
+    "approve": "ˌəpɾˈuːʋ", "approved": "ˌəpɾˈuːʋɖ",
 }
 NAMES = re.compile(r"\b(" + "|".join(SAY) + r")\b", re.IGNORECASE)
 
@@ -22,11 +23,13 @@ SWAP = [(re.compile(old), new) for old, new in [
     ("ɚ", "əɹ"), ("ɜːɹ?", "əɹ"), ("əɹɹ", "əɹ"), ("[ɹr]", "ɾ"),
     ("aɪ", "aːɪ"), ("aʊ", "aːʊ"), ("eɪ", "eː"), ("oʊ|oː", "oː"), ("ɔɪ", "ɔːɪ"),
     ("ɑː(?=ɾ)", "aː"), ("ɑː?", "ɔ"), ("æ", "ɛː"), ("ᵻ", "ɪ"), ("ɐ", "ə"), ("ɫ", "l"), ("g", "ɡ"), ("ʲ", ""),
+    ("ŋ(?![kɡ])", "ŋɡ"), ("(?<=ˈ)ə", "ʌ"),
 ]]
 espeak = EspeakPhonemizer()
 
 
 def sounds(text: str) -> str:
+    text = re.sub(r"(\d) (?=\d)", r"\1, ", text)  # a telephone number, one digit at a time
     spoken = ""
     for i, part in enumerate(NAMES.split(text)):
         if i % 2:

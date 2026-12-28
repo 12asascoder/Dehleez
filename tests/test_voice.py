@@ -247,5 +247,5 @@ def test_real_voice_is_heard_by_the_real_models(lang, sentence):
 
 def test_english_is_spelled_in_sounds_that_the_hindi_voice_knows():
     said = english.sounds("I am Dehleez, with Asha, for 500 rupees. City doors, whose judge? Think of the vision.")
-    assert "dəɦlˈiːz, ʋɪd" in said and "ˈaːʃaː" in said and "ɾuːpˈiːz" in said
+    assert "dˌəhəlˈiːz, ʋɪd" in said and "ˈaːʃaː" in said and "ɾuːpˈiːz" in said
     assert not set(said) & set("ɹwvðθæɚɑʒɐᵻ")
