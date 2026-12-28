@@ -1,5 +1,5 @@
 """The door: who is there, why, and a message for the resident."""
-from .. import db
+from .. import config, db
 from ..engine import Gate, Reply
 from ..understand import _plain
 
@@ -45,6 +45,18 @@ SAY_PURPOSE = {"en": "You can say delivery, guest, service, or something else.",
 SAY_YES_NO = {"en": "Please say yes or no.", "hi": "कृपया हाँ या नहीं कहिए।"}
 SAY_NAME = {"en": "Please say only your name, slowly.", "hi": "कृपया केवल अपना नाम धीरे से कहिए।"}
 
+SENT = {"en": "I have sent this to the resident. Please wait for an answer.",
+        "hi": "मैंने यह निवासी को भेज दिया है। कृपया जवाब का इंतज़ार कीजिए।"}
+NO_ANSWER = {"en": "There is no answer yet. Your visit is saved.", "hi": "अभी जवाब नहीं आया। आपका आना सहेज लिया गया है।"}
+# What a resident can answer with one tap. The phone shows its own labels for these.
+ANSWERS = {
+    "reception": {"en": "Please leave it at the reception. Thank you.", "hi": "कृपया इसे रिसेप्शन पर छोड़ दीजिए। धन्यवाद।"},
+    "doorstep": {"en": "Please leave it at the door. Thank you.", "hi": "कृपया इसे दरवाज़े पर रख दीजिए। धन्यवाद।"},
+    "neighbour": {"en": "Please leave it with a neighbour. Thank you.", "hi": "कृपया इसे पड़ोसी के पास छोड़ दीजिए। धन्यवाद।"},
+    "coming": {"en": "Please wait here. Someone will come to you.", "hi": "कृपया यहीं रुकिए। कोई आपके पास आएगा।"},
+    "later": {"en": "Please come back later. Thank you.", "hi": "कृपया बाद में आइए। धन्यवाद।"},
+    "decline": {"en": "The resident cannot help with this. Thank you for coming.", "hi": "निवासी इसमें मदद नहीं कर सकते। आने के लिए धन्यवाद।"},
+}
 SAVED = {"en": "Thank you. I have saved this for the resident.", "hi": "धन्यवाद। मैंने यह निवासी के लिए सहेज लिया है।"}
 SAVED_DELIVERY = {"en": "I have saved this for the resident. I have no instructions on where to leave it.",
                   "hi": "मैंने यह निवासी के लिए सहेज लिया है। इसे कहाँ रखना है, यह मुझे नहीं बताया गया।"}
@@ -56,7 +68,7 @@ HUMAN = {"en": "I cannot connect you to a person right now. I have saved your re
          "hi": "मैं अभी आपको किसी इंसान से जोड़ नहीं सकता। मैंने आपका अनुरोध सहेज लिया है। नमस्ते।"}
 
 LINES = [GREETING, THANKS, *ASK.values(), SAY_PURPOSE, SAY_YES_NO, SAY_NAME, SAVED, SAVED_DELIVERY, MESSAGE_SAVED,
-         NO_MESSAGE, NO_SALES, HUMAN, {"en": "Is that right?", "hi": "क्या यह सही है?"},
+         NO_MESSAGE, SENT, NO_ANSWER, *ANSWERS.values(), NO_SALES, HUMAN, {"en": "Is that right?", "hi": "क्या यह सही है?"},
          {"en": "Shall I save it?", "hi": "क्या इसे सहेज लूँ?"}]
 
 ALSO_NEEDED = {"delivery": "company", "guest": "resident", "service": "company", "other": "reason"}
@@ -149,11 +161,36 @@ class Door(Gate):
         return Reply([*thanks, *self.question()])
 
     def _save(self) -> Reply:
-        self.saved = db.save_message("door", self._summary())
+        if not self.saved:
+            self.saved = db.save_message("door", self._summary() | {"options": self._options()})
         self.expects = "offer_message"
         self.past.clear()  # it is saved now, so there is no going back
+        return Reply([], alert=self.saved)
+
+    def _options(self) -> list[str]:
+        if self.details.get("purpose") == "delivery":
+            return ["reception", "doorstep", "neighbour", "later"]
+        return ["coming", "later", "decline"]
+
+    def alerted(self, message_id, delivered):
+        item = db.message(message_id) or {}  # the resident may clear the log at any moment
+        if delivered:
+            self.expects, self.watching, self.patience = "wait", message_id, config.REPLY_SECONDS
+            return Reply([(SENT, {})])
+        if item.get("wants_human"):
+            return Reply([(HUMAN, {})], "concerned", done=True)
+        self.expects = "offer_message"
         first = SAVED_DELIVERY if self.details["purpose"] == "delivery" else SAVED
         return Reply([(first, {}), *self.question()])
+
+    def resolved(self, item):
+        if item and item.get("answer") not in ANSWERS:
+            return None
+        self.watching = None
+        if item:
+            return Reply([(ANSWERS[item["answer"]], {})], done=True)
+        self.expects = "offer_message"
+        return Reply([(NO_ANSWER, {}), *self.question()], "concerned")
 
     def _summary(self) -> dict:
         keep = ("name", "purpose", ALSO_NEEDED.get(self.details.get("purpose")))
@@ -166,5 +203,6 @@ class Door(Gate):
         if self.saved:
             db.add_to_message(self.saved, wants_human=True)
         else:
-            db.save_message("door", self._summary() | {"wants_human": True})
-        return Reply([(HUMAN, {})], "concerned", done=True)
+            self.saved = db.save_message(
+                "door", self._summary() | {"options": ["coming", "later", "decline"], "wants_human": True})
+        return Reply([], alert=self.saved)

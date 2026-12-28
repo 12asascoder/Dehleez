@@ -45,11 +45,11 @@
         <div id="choices">
           <button type="button" data-gate="door" aria-expanded="false"><span data-i18n="doorTitle">Front door</span></button>
           <p data-i18n="doorNote" hidden></p>
-          <button type="button" data-gate="call" aria-expanded="false"><span data-i18n="callTitle">Unknown callers</span><span class="soon" data-i18n="soon">Coming soon</span></button>
+          <button type="button" data-gate="call" aria-expanded="false"><span data-i18n="callTitle">Unknown callers</span></button>
           <p data-i18n="callNote" hidden></p>
-          <button type="button" data-gate="vendor" aria-expanded="false"><span data-i18n="vendorTitle">Vendor screening</span><span class="soon" data-i18n="soon">Coming soon</span></button>
+          <button type="button" data-gate="vendor" aria-expanded="false"><span data-i18n="vendorTitle">Vendor screening</span></button>
           <p data-i18n="vendorNote" hidden></p>
-          <button type="button" data-gate="approve" aria-expanded="false"><span data-i18n="approveTitle">AI approvals</span><span class="soon" data-i18n="soon">Coming soon</span></button>
+          <button type="button" data-gate="approve" aria-expanded="false"><span data-i18n="approveTitle">AI approvals</span></button>
           <p data-i18n="approveNote" hidden></p>
         </div>
         <div class="stage"><div id="object"></div><a class="button dark" id="launch"></a></div>
@@ -135,7 +135,40 @@
 </section>
 
 <section id="screen-resident" hidden>
-  <div class="card plain"><h1 tabindex="-1" data-i18n="residentTitle"></h1><p data-i18n="residentSoon"></p><a class="button dark" href="#gates" data-i18n="back"></a></div>
+  <div class="card">
+    <div class="card-bar"><a class="brand" href="#gates">Dehleez</a><small data-i18n="residentTitle"></small><button type="button" class="langs"></button><a class="button" href="#gates" data-i18n-label="back">✕</a></div>
+    <div class="plain">
+      <h1 id="resident-title" tabindex="-1"></h1>
+      <p id="resident-problem" class="problem" role="alert" hidden></p>
+      <form id="pair-form" hidden>
+        <p data-i18n="pairText"></p>
+        <p id="pair-local" class="small" data-i18n="pairLocal" hidden></p>
+        <label for="password" data-i18n="password"></label>
+        <input id="password" type="password" autocomplete="current-password" maxlength="200" required>
+        <button class="dark" data-i18n="showCode"></button>
+      </form>
+      <div id="pair-kiosk" hidden>
+        <p id="pair-step" role="status"></p>
+        <svg id="qr" role="img" data-i18n-label="qrLabel"></svg>
+        <p class="digits" id="kiosk-code"></p>
+        <button type="button" id="same" class="dark" data-i18n="codesMatch" hidden></button>
+        <button type="button" id="pair-cancel" data-i18n="cancel"></button>
+      </div>
+      <div id="pair-phone" hidden><p data-i18n="compareCode"></p><p class="digits" id="phone-code"></p></div>
+      <div id="live" hidden>
+        <p id="live-state" class="status" role="status"></p>
+        <p id="announce" class="visually-hidden" role="status"></p>
+        <p id="empty" data-i18n="noAlerts"></p>
+        <ul id="items"></ul>
+        <div class="tools">
+          <button type="button" id="new-link" data-i18n="newLink"></button>
+          <button type="button" id="clear" data-i18n="clearAll"></button>
+          <button type="button" id="unpair" class="danger" data-i18n="unpair"></button>
+        </div>
+        <div id="link" hidden><p data-i18n="linkText"></p><p><code id="link-url"></code></p><button type="button" id="share" class="dark" data-i18n="shareLink"></button></div>
+      </div>
+    </div>
+  </div>
 </section>
 </main>
 

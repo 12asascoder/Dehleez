@@ -1,12 +1,13 @@
 import { mountFace, setMood, setState, speakTimed, stopSpeaking } from "./avatar.js";
 import * as audio from "./audio.js";
 import { showLanding, translateLanding } from "./landing.js";
+import { hideResident, showResident, translateResident } from "./resident.js";
 import { STRINGS } from "./strings.js";
 
 const GATES = ["door", "call", "vendor", "approve"];
-const READY = ["door"]; // the gates that work so far
 // On GitHub Pages there is no server to talk to, so the page plays a recorded conversation
 const PAGES = document.documentElement.dataset.site === "pages";
+const READY = PAGES ? ["door"] : GATES;
 
 const $ = (id) => document.getElementById(id);
 const t = (key) => STRINGS[lang][key];
@@ -35,6 +36,7 @@ function setLang(next) {
   $("start").textContent = t(PAGES ? "play" : "start");
   $("notice").textContent = t(PAGES ? "sampleNote" : "privacy");
   translateLanding(t);
+  translateResident(t);
   if (gate) labelGate();
   setStatus(status);
   showProblem(problem);
@@ -43,13 +45,13 @@ function setLang(next) {
 }
 
 function setTitle() {
-  document.title = gate ? `${t(`${gate}Title`)} | Dehleez` : t("pageTitle");
+  document.title = `${t(gate ? `${gate}Title` : screen === "resident" ? "residentTitle" : "pageTitle")}${gate || screen === "resident" ? " | Dehleez" : ""}`;
 }
 
 function labelGate() {
   $("gate-title").textContent = t(`${gate}Title`);
-  $("gate-intro").textContent = t(READY.includes(gate) ? `${gate}Intro` : "gateSoon");
-  $("before").hidden = !READY.includes(gate) || !$("controls").hidden;
+  $("gate-intro").textContent = t(!READY.includes(gate) ? "getFirst" : canStart() ? `${gate}Intro` : "needsLink");
+  $("before").hidden = !canStart() || !$("controls").hidden;
   for (const tab of document.querySelectorAll(".tabs a")) {
     tab.toggleAttribute("aria-current", tab.hash === location.hash);
   }
@@ -57,11 +59,24 @@ function labelGate() {
 
 // ---------- screens ----------
 
+// Callers come with a private link. The token leaves the address bar at once.
+const callToken = () => sessionStorage.getItem("call");
+const canStart = () => READY.includes(gate) && (gate !== "call" || Boolean(callToken()));
+
+function takeToken() {
+  const [name, token] = location.hash.slice(1).split("=");
+  if (!token || !["call", "pair"].includes(name)) return null;
+  history.replaceState(null, "", name === "call" ? "#call" : "#resident");
+  if (name === "call") sessionStorage.setItem("call", token);
+  return name === "pair" ? token : null;
+}
+
 let screen = "";
 
 function route() {
+  const pairing = PAGES ? null : takeToken();
   const name = location.hash.slice(1);
-  const next = GATES.includes(name) ? "talk" : name === "resident" ? "resident" : "home";
+  const next = GATES.includes(name) ? "talk" : name === "resident" && !PAGES ? "resident" : "home";
   if (next === "home" && screen === "home") return; // a link within the page
   screen = next;
   hangUp();
@@ -71,6 +86,8 @@ function route() {
   showProblem(null);
   setTitle();
   if (gate) labelGate();
+  if (screen === "resident") showResident(pairing);
+  else hideResident();
   if (screen === "home") showLanding(name);
   else scrollTo({ top: 0, behavior: "instant" });
 }
@@ -90,7 +107,7 @@ function showProblem(code) {
 
 function setActive(active) {
   $("screen-talk").classList.toggle("active", active);
-  $("before").hidden = active || !READY.includes(gate);
+  $("before").hidden = active || !canStart();
   $("controls").hidden = !active;
 }
 
@@ -183,7 +200,7 @@ function connect() {
     if (ws !== socket) return;
     showProblem(null);
     setActive(true);
-    send({ type: "start", gate, lang });
+    send({ type: "start", gate, lang, token: gate === "call" ? callToken() : null });
     $("stop").focus();
   };
   ws.onmessage = (event) => {
@@ -246,6 +263,12 @@ const receive = {
     mouthCues = cues;
   },
   error({ code }) {
+    if (code === "link_expired") {
+      sessionStorage.removeItem("call");
+      giveUp(code);
+      labelGate();
+      return;
+    }
     if (["busy", "expired", "too_fast"].includes(code)) {
       giveUp(code);
       return;

@@ -1,0 +1,305 @@
+{
+ "notice": "Invented for a demo. No entry refers to a real person, company or country. This is not a sanctions list.",
+ "entries": [
+  {
+   "id": "TEST-001",
+   "type": "company",
+   "name": "Nivaara Exports",
+   "aliases": [
+    "Nivara Exports",
+    "निवारा एक्सपोर्ट्स"
+   ],
+   "country": "Testovia"
+  },
+  {
+   "id": "TEST-002",
+   "type": "company",
+   "name": "Tevra Works",
+   "aliases": [
+    "Tevra Workshop",
+    "टेवरा वर्क्स"
+   ],
+   "country": "Samplestan"
+  },
+  {
+   "id": "TEST-003",
+   "type": "person",
+   "name": "Rivan Daro",
+   "aliases": [
+    "Riwan Daro",
+    "रिवान दारो"
+   ],
+   "country": "Placeholdia"
+  },
+  {
+   "id": "TEST-004",
+   "type": "company",
+   "name": "Zorvane Maritime",
+   "aliases": [
+    "Zorvane Shipping",
+    "ज़ोरवेन मैरीटाइम"
+   ],
+   "country": "Exampleria"
+  },
+  {
+   "id": "TEST-005",
+   "type": "company",
+   "name": "Qeltrix Holdings",
+   "aliases": [
+    "Keltrix Holdings",
+    "केल्ट्रिक्स होल्डिंग्स"
+   ],
+   "country": "Testovia"
+  },
+  {
+   "id": "TEST-006",
+   "type": "company",
+   "name": "Ombrelu Trading",
+   "aliases": [
+    "Ombrelu Traders",
+    "ओम्ब्रेलू ट्रेडिंग"
+   ],
+   "country": "Samplestan"
+  },
+  {
+   "id": "TEST-007",
+   "type": "company",
+   "name": "Vashtrel Metals",
+   "aliases": [
+    "Vashtrel Alloys",
+    "वाश्ट्रेल मेटल्स"
+   ],
+   "country": "Placeholdia"
+  },
+  {
+   "id": "TEST-008",
+   "type": "company",
+   "name": "Dravokin Logistics",
+   "aliases": [
+    "Dravokin Freight",
+    "द्रावोकिन लॉजिस्टिक्स"
+   ],
+   "country": "Exampleria"
+  },
+  {
+   "id": "TEST-009",
+   "type": "company",
+   "name": "Plinthar Chemicals",
+   "aliases": [
+    "Plinthar Chem",
+    "प्लिंथर केमिकल्स"
+   ],
+   "country": "Testovia"
+  },
+  {
+   "id": "TEST-010",
+   "type": "company",
+   "name": "Sorquell Aviation",
+   "aliases": [
+    "Sorkwell Aviation",
+    "सोरक्वेल एविएशन"
+   ],
+   "country": "Samplestan"
+  },
+  {
+   "id": "TEST-011",
+   "type": "company",
+   "name": "Mirrowen Textiles",
+   "aliases": [
+    "Mirowen Textiles",
+    "मिरोवेन टेक्सटाइल्स"
+   ],
+   "country": "Placeholdia"
+  },
+  {
+   "id": "TEST-012",
+   "type": "company",
+   "name": "Kestovar Mining",
+   "aliases": [
+    "Kestovar Minerals",
+    "केस्टोवार माइनिंग"
+   ],
+   "country": "Exampleria"
+  },
+  {
+   "id": "TEST-013",
+   "type": "company",
+   "name": "Ulmaric Foods",
+   "aliases": [
+    "Ulmarik Foods",
+    "उल्मारिक फूड्स"
+   ],
+   "country": "Testovia"
+  },
+  {
+   "id": "TEST-014",
+   "type": "company",
+   "name": "Brindovia Energy",
+   "aliases": [
+    "Brindovia Power",
+    "ब्रिंडोविया एनर्जी"
+   ],
+   "country": "Samplestan"
+  },
+  {
+   "id": "TEST-015",
+   "type": "company",
+   "name": "Fennoquay Electronics",
+   "aliases": [
+    "Fenokay Electronics",
+    "फेनोके इलेक्ट्रॉनिक्स"
+   ],
+   "country": "Placeholdia"
+  },
+  {
+   "id": "TEST-016",
+   "type": "company",
+   "name": "Tarnivex Security",
+   "aliases": [
+    "Tarnivex Systems",
+    "टार्निवेक्स सिक्योरिटी"
+   ],
+   "country": "Exampleria"
+  },
+  {
+   "id": "TEST-017",
+   "type": "company",
+   "name": "Havendrik Motors",
+   "aliases": [
+    "Havendrick Motors",
+    "हैवेंड्रिक मोटर्स"
+   ],
+   "country": "Testovia"
+  },
+  {
+   "id": "TEST-018",
+   "type": "company",
+   "name": "Jorvathi Pharma",
+   "aliases": [
+    "Jorvathi Labs",
+    "जोरवथी फार्मा"
+   ],
+   "country": "Samplestan"
+  },
+  {
+   "id": "TEST-019",
+   "type": "company",
+   "name": "Lumbraxis Finance",
+   "aliases": [
+    "Lumbraxis Capital",
+    "लुम्ब्राक्सिस फाइनेंस"
+   ],
+   "country": "Placeholdia"
+  },
+  {
+   "id": "TEST-020",
+   "type": "company",
+   "name": "Ostravelle Timber",
+   "aliases": [
+    "Ostravel Timber",
+    "ओस्ट्रावेल टिम्बर"
+   ],
+   "country": "Exampleria"
+  },
+  {
+   "id": "TEST-021",
+   "type": "person",
+   "name": "Selquin Marrovar",
+   "aliases": [
+    "Selkwin Marovar",
+    "सेल्क्विन मारोवार"
+   ],
+   "country": "Testovia"
+  },
+  {
+   "id": "TEST-022",
+   "type": "person",
+   "name": "Tobrek Ilyastone",
+   "aliases": [
+    "Tobrek Eliastone",
+    "टोब्रेक इलियास्टोन"
+   ],
+   "country": "Samplestan"
+  },
+  {
+   "id": "TEST-023",
+   "type": "person",
+   "name": "Anvika Dromelle",
+   "aliases": [
+    "Anvica Dromel",
+    "अन्विका ड्रोमेल"
+   ],
+   "country": "Placeholdia"
+  },
+  {
+   "id": "TEST-024",
+   "type": "person",
+   "name": "Pershan Voltarkar",
+   "aliases": [
+    "Parshan Voltarkar",
+    "पर्शान वोल्टारकर"
+   ],
+   "country": "Exampleria"
+  },
+  {
+   "id": "TEST-025",
+   "type": "person",
+   "name": "Grisolda Wrenfeather",
+   "aliases": [
+    "Griselda Wrenfether",
+    "ग्रिसोल्डा रेनफेदर"
+   ],
+   "country": "Testovia"
+  },
+  {
+   "id": "TEST-026",
+   "type": "person",
+   "name": "Kavindro Thessaly-Moon",
+   "aliases": [
+    "Kavindra Thessalimoon",
+    "कविंद्रो थेसलीमून"
+   ],
+   "country": "Samplestan"
+  },
+  {
+   "id": "TEST-027",
+   "type": "person",
+   "name": "Oduvik Sarrenpal",
+   "aliases": [
+    "Oduwik Sarenpal",
+    "ओडुविक सरेनपाल"
+   ],
+   "country": "Placeholdia"
+  },
+  {
+   "id": "TEST-028",
+   "type": "person",
+   "name": "Maribeth Quillonstar",
+   "aliases": [
+    "Marybeth Quilonstar",
+    "मैरीबेथ क्विलनस्टार"
+   ],
+   "country": "Exampleria"
+  },
+  {
+   "id": "TEST-029",
+   "type": "person",
+   "name": "Zubrin Castellwar",
+   "aliases": [
+    "Zoobrin Castelwar",
+    "ज़ुब्रिन कैसलवार"
+   ],
+   "country": "Testovia"
+  },
+  {
+   "id": "TEST-030",
+   "type": "person",
+   "name": "Ishvand Orrelane",
+   "aliases": [
+    "Ishwand Orelane",
+    "इश्वंद ओरेलेन"
+   ],
+   "country": "Samplestan"
+  }
+ ]
+}

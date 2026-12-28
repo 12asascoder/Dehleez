@@ -62,7 +62,8 @@ STOP = set("""a an the and i i'm am is are was here there to from for with of at
     यह वह ये वो किसी कोई अभी आज घर क्या कौन मिलने काम बात रहा रही नमस्ते हेलो जी""".split())
 HELLO = r"^((hello|hi|hey|namaste|good (morning|afternoon|evening)|नमस्ते|नमस्कार|हेलो|हैलो|sir|madam)(\s+|$))+"
 
-FREE = {"reason", "message", "fix"}  # any words are an answer to these
+# Any words are an answer to these. Each gate checks them itself.
+FREE = {"reason", "message", "fix", "wait", "callback", "amount", "vendor", "country", "owners"}
 
 
 def clean(text: str) -> str:
@@ -136,6 +137,17 @@ def company_of(text: str) -> str | None:
 def _search(pattern: str, text: str) -> str | None:
     match = re.search(pattern, text, re.IGNORECASE)
     return match.group(1) if match else None
+
+
+def bare(text: str) -> str:
+    """An answer without its wrapping: "the company is called Nivara." becomes "Nivara"."""
+    text = " ".join(re.sub(r"[.।?!\"]", " ", text).split())
+    text = re.sub(r"^(?:(?:um|uh|well|so|yes|हां|जी)[, ]+)?(?:(?:the|our|my|its|their|his|her) )?"
+                  r"(?:(?:company|vendor|business|country|owners?|name|names)(?: name)? )?"
+                  r"(?:(?:is|are|called|named|it's|it is|they are|we are|from|in) )*", "", text, flags=re.IGNORECASE)
+    text = re.sub(r"^(?:(?:कंपनी|विक्रेता|देश|मालिक|उसका|उनका|हमारी|हमारा) )?(?:(?:का|के|की) )?(?:(?:नाम|देश|मालिक) )?", "", text)
+    text = re.sub(r" (?:है|हैं|से है|से हैं|में है|नाम है)$", "", text)
+    return text.strip(" ,")[:80]
 
 
 def by_rules(text: str, expects: str) -> Reading:

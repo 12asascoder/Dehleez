@@ -48,5 +48,10 @@ OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
 LLM_MODEL = os.getenv("LLM_MODEL", "qwen3.5:2b")
 LLM_TIMEOUT = float(os.getenv("LLM_TIMEOUT", "4"))
 
+# Pairing a resident's phone starts with this password. Without it, pairing is off.
+RESIDENT_PASSWORD = os.getenv("RESIDENT_PASSWORD", "")
+REPLY_SECONDS = float(os.getenv("REPLY_SECONDS", "60"))  # how long a visitor waits for the resident
+APPROVAL_SECONDS = 120.0
+
 DB_PATH = Path(os.getenv("DB_PATH", "~/.local/share/dehleez/dehleez.db")).expanduser()
 KEEP_HOURS = float(os.getenv("KEEP_HOURS", "24"))

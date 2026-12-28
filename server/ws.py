@@ -10,9 +10,9 @@ import numpy as np
 from fastapi import WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, ValidationError
 
-from . import config, engine, stt, tts, vad
+from . import auth, config, engine, hub, stt, tts, vad
 from .engine import Reply
-from .gates import door
+from .gates import approve, call, door, vendor
 
 log = logging.getLogger("uvicorn.error")
 Lang = Literal["hi", "en"]
@@ -26,6 +26,7 @@ class Start(Message):
     type: Literal["start"]
     gate: Literal["door", "call", "vendor", "approve"]
     lang: Lang
+    token: str | None = Field(default=None, max_length=100)  # from a caller link
 
 
 class SetLang(Message):
@@ -49,10 +50,8 @@ parse = TypeAdapter(
     Annotated[Start | SetLang | Stop | Human | End, Field(discriminator="type")]
 ).validate_json
 
-NOT_BUILT = {"en": "Hello. I am Dehleez, an AI doorkeeper. This gate is not open yet.",
-             "hi": "नमस्ते। मैं दहलीज़ हूँ, एक एआई दरबान। यह द्वार अभी खुला नहीं है।"}
-GATES = {"door": door.Door}
-SCRIPTED = [*engine.COMMON, *door.LINES, NOT_BUILT]  # spoken often, so prepared in advance
+GATES = {"door": door.Door, "call": call.Call, "vendor": vendor.Vendor, "approve": approve.Approve}
+SCRIPTED = [*engine.COMMON, *door.LINES, *call.LINES, *vendor.LINES, *approve.LINES]  # spoken often, so prepared in advance
 
 live: Counter[str] = Counter()  # open sessions per client address
 
@@ -108,6 +107,7 @@ class Session:
         self.last_activity = time.monotonic()
         self.nudged = False
         self.nudger: asyncio.Task | None = None
+        self.waiter: asyncio.Task | None = None  # waits for the resident
 
     # ---------- receiving ----------
 
@@ -150,11 +150,11 @@ class Session:
             case Start() if not self.started:
                 self.started, self.lang = True, msg.lang
                 await self.ws.send_json({"type": "voice", "stt": stt.ready()})
-                if msg.gate in GATES:
-                    self.gate = GATES[msg.gate]()
-                    self.answer(self.say(self.gate.open()))
-                else:
-                    self.answer(self.say(Reply([(NOT_BUILT, {})], done=True)))
+                if msg.gate == "call" and not auth.is_caller(msg.token):
+                    await refuse(self.ws, "link_expired", 1000)
+                    return False
+                self.gate = GATES[msg.gate]()
+                self.answer(self.say(self.gate.open()))
                 self.nudger = asyncio.create_task(self.nudge())
             case SetLang():
                 self.lang = msg.lang
@@ -163,7 +163,7 @@ class Session:
                 self.unanswered = []
             case Human() if self.gate:
                 await self.interrupt()
-                self.answer(self.say(self.gate.call_human()))
+                self.answer(self.human())
             case End():
                 await self.interrupt()
                 await self.say(Reply([(engine.GOODBYE, {})], done=True))
@@ -251,7 +251,33 @@ class Session:
             log.exception("Reply failed")
             await self.send({"type": "error", "code": "internal"})
 
+    async def human(self):
+        await self.say(await self.gate.settle(self.gate.call_human()))
+
+    async def wait_for_resident(self, message_id: int):
+        """Tell the visitor whatever the resident decides, or that time ran out."""
+        changes = hub.watch(message_id)
+        try:
+            while self.gate.watching == message_id:
+                try:
+                    item = await asyncio.wait_for(changes.get(), self.gate.patience)
+                except TimeoutError:
+                    item = None
+                while (self.ears.talking or (self.reply and not self.reply.done())
+                       or time.monotonic() < self.playing_until):
+                    await asyncio.sleep(0.05)  # let whoever is speaking finish
+                if reply := self.gate.resolved(item):
+                    self.gate.last = reply
+                    self.touch()
+                    self.answer(self.say(reply))
+                    await asyncio.wait([self.reply])
+        finally:
+            await hub.unwatch(message_id, changes)
+
     async def say(self, reply: Reply, timing: dict[str, float] | None = None, ended: float = 0):
+        watching = self.gate and self.gate.watching
+        if watching and (self.waiter is None or self.waiter.done()):
+            self.waiter = asyncio.create_task(self.wait_for_resident(watching))
         lang = self.lang
         text = reply.text(lang)
         voice = tts.ready(lang)
@@ -302,16 +328,21 @@ class Session:
         self.nudged = False
 
     async def nudge(self):
-        """After a long silence, ask once whether the visitor is still there."""
+        """After a long silence, ask once whether the visitor is still there, then end.
+        The next visitor must not find this one's name on the screen."""
         while True:
             await asyncio.sleep(0.5)
             busy = self.ears.talking or (self.reply and not self.reply.done())
             quiet = time.monotonic() - self.last_activity
-            if not busy and not self.nudged and quiet > config.QUIET_PROMPT_SECONDS:
-                self.nudged = True
-                self.answer(self.say(Reply([(engine.STILL_THERE, {})])))
+            if busy or quiet < config.QUIET_PROMPT_SECONDS or (self.gate and self.gate.watching):
+                continue
+            if self.nudged:
+                self.answer(self.say(Reply([(engine.GOODBYE, {})], done=True)))
+                return
+            self.nudged = True
+            self.answer(self.say(Reply([(engine.STILL_THERE, {})])))
 
     def close(self):
-        for task in (self.reply, self.guess, self.nudger):
+        for task in (self.reply, self.guess, self.nudger, self.waiter):
             if task:
                 task.cancel()

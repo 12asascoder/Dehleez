@@ -57,6 +57,12 @@ voice en/en_GB/northern_english_male/medium en_GB-northern_english_male-medium \
   41199d55776c142c151e018cf77bea80ca5f01b7b834f81cd781df5b751bf2fb
 
 [ -f .env ] || cp .env.example .env
+if ! grep -q '^RESIDENT_PASSWORD=..*' .env; then
+  sed -i.bak '/^RESIDENT_PASSWORD=/d' .env && rm .env.bak
+  echo "RESIDENT_PASSWORD=$("$VENV/bin/python" -c 'import secrets; print(secrets.token_urlsafe(9))')" >> .env
+  echo "A resident password was written to .env. You need it to pair a phone."
+fi
+chmod 600 .env
 
 echo "Optional: Ollama (https://ollama.com/download) helps with unusual phrasing. Get its model with:"
 echo "  ollama pull $(sed -n 's/^LLM_MODEL=//p' .env.example)"

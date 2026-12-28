@@ -2,7 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
-from server import config, ws
+from server import auth, config, ws
 from server.main import app
 
 client = TestClient(app)
@@ -22,7 +22,7 @@ def until(session, kind):
 
 
 @pytest.fixture(autouse=True)
-def origins(monkeypatch):
+def origins(monkeypatch, offline):
     monkeypatch.setattr(config, "ALLOWED_ORIGINS", {GOOD["origin"]})
 
 
@@ -43,7 +43,7 @@ def test_foreign_origin_is_rejected(headers):
 @pytest.mark.parametrize("lang,ai", [("en", "AI"), ("hi", "एआई")])
 def test_greeting_says_it_is_an_ai(gate, lang, ai):
     with connect() as s:
-        s.send_json({"type": "start", "gate": gate, "lang": lang})
+        s.send_json({"type": "start", "gate": gate, "lang": lang, "token": auth.new_caller_link()})
         assert ai in until(s, "say")["text"]
 
 

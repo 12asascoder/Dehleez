@@ -2,6 +2,7 @@
 import copy
 from dataclasses import dataclass, field
 
+from . import hub
 from .llm import Reading
 from .understand import understand
 
@@ -13,6 +14,7 @@ class Reply:
     lines: list[tuple[Line, dict]]
     mood: str = "neutral"
     done: bool = False  # say this, then end the conversation
+    alert: int | None = None  # a stored message to show on the resident's phone first
 
     def text(self, lang: str) -> str:
         return " ".join(line[lang].format(**{k: v[lang] if isinstance(v, dict) else v
@@ -36,7 +38,8 @@ GOING_BACK = {"en": "Of course, let us go back.", "hi": "ज़रूर, पी
 CANCELLED = {"en": "Alright, I have cancelled this. Goodbye.", "hi": "ठीक है, मैंने इसे रद्द कर दिया। नमस्ते।"}
 STILL_THERE = {"en": "Are you still there? I am listening.", "hi": "क्या आप अभी वहाँ हैं? मैं सुन रहा हूँ।"}
 GOODBYE = {"en": "Thank you. Goodbye.", "hi": "धन्यवाद। नमस्ते।"}
-COMMON = [WHO, HELP, HOME, SECRET, OFF_TOPIC, SORRY, OFFER_HUMAN, GOING_BACK, CANCELLED, STILL_THERE, GOODBYE]
+PLEASE_WAIT = {"en": "Please wait for the resident's answer.", "hi": "कृपया निवासी के जवाब का इंतज़ार कीजिए।"}
+COMMON = [PLEASE_WAIT, WHO, HELP, HOME, SECRET, OFF_TOPIC, SORRY, OFFER_HUMAN, GOING_BACK, CANCELLED, STILL_THERE, GOODBYE]
 
 ASIDES = {"who": (WHO, "neutral"), "help": (HELP, "neutral"), "home": (HOME, "refusing"),
           "secret": (SECRET, "refusing"), "off_topic": (OFF_TOPIC, "neutral")}
@@ -61,6 +64,8 @@ class Gate:
     misses: int = 0
     waiting: str = ""  # the question to return to after offering a person
     last: Reply | None = None
+    watching: int | None = None  # the stored message whose answer this conversation waits for
+    patience: float = 0  # seconds to wait for it
 
     # ---------- for subclasses ----------
 
@@ -78,6 +83,14 @@ class Gate:
     def call_human(self) -> Reply:
         raise NotImplementedError
 
+    def alerted(self, message_id: int, delivered: bool) -> Reply:
+        """What to say once a phone has shown the alert, or could not be reached."""
+        raise NotImplementedError
+
+    def resolved(self, item: dict | None) -> Reply | None:
+        """The watched message changed, or time ran out (None)."""
+        raise NotImplementedError
+
     def can_undo(self, step: str) -> bool:
         return True
 
@@ -89,7 +102,14 @@ class Gate:
 
     async def hear(self, text: str) -> Reply:
         # Nothing changes until the reading is complete, so an interruption is harmless.
-        return self.apply(await understand(text, self.expects), text)
+        return await self.settle(self.apply(await understand(text, self.expects), text))
+
+    async def settle(self, reply: Reply) -> Reply:
+        """Send the alert, if there is one, and only then say whether it arrived."""
+        if reply.alert is None:
+            return reply
+        self.last = self.alerted(reply.alert, await hub.deliver(reply.alert))
+        return self.last
 
     def apply(self, reading: Reading, text: str) -> Reply:
         self.last = self._apply(reading, text)
@@ -105,7 +125,10 @@ class Gate:
             return self.call_human()
         if intent in ASIDES:
             line, mood = ASIDES[intent]
-            return Reply([(line, {}), *self.question()], mood)
+            ask = [(PLEASE_WAIT, {})] if self.expects == "wait" else self.question()
+            return Reply([(line, {}), *ask], mood)
+        if self.expects == "wait" and intent in ("answer", "yes", "no", "back", "unclear"):
+            return self.while_waiting(text)
         if self.expects == "offer_human":
             if intent == "yes":
                 return self.call_human()
@@ -129,12 +152,17 @@ class Gate:
             self.past.append(before)
         return reply
 
+    def while_waiting(self, text: str) -> Reply:
+        return Reply([(PLEASE_WAIT, {})])
+
     def missed(self) -> Reply:
         """Nothing usable was heard. First ask again, then spell out answers, then offer a person."""
         self.last = self._missed()
         return self.last
 
     def _missed(self) -> Reply:
+        if self.expects == "wait":
+            return self.while_waiting("")
         self.misses += 1
         if self.misses == 1:
             return Reply([(SORRY, {}), *self.question()], "concerned")

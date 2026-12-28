@@ -4,9 +4,10 @@ from contextlib import asynccontextmanager
 
 import uvicorn
 from fastapi import FastAPI
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import config, db, llm, stt, tts, ws
+from . import auth, config, db, llm, resident, stt, tts, ws
 
 HEADERS = {
     "Content-Security-Policy": (
@@ -54,15 +55,22 @@ async def security_headers(request, call_next):
     return response
 
 
+@app.exception_handler(auth.Denied)
+async def denied(request, reason):
+    return JSONResponse({"code": str(reason)}, 403)
+
+
 @app.get("/health")
 async def health():
     return {"ok": True, "stt": stt.ready(), "tts": {lang: tts.ready(lang) for lang in config.VOICES}}
 
 
+app.include_router(resident.router)
 app.add_api_websocket_route("/ws", ws.endpoint)
 app.mount("/", StaticFiles(directory=config.ROOT / "web", html=True))
 
 
 if __name__ == "__main__":
     # One worker: live sessions are held in this process's memory.
-    uvicorn.run(app, host=config.HOST, port=config.PORT, ws_max_size=config.MAX_MESSAGE_BYTES)
+    uvicorn.run(app, host=config.HOST, port=config.PORT, ws_max_size=config.MAX_MESSAGE_BYTES,
+                ws_ping_interval=10, ws_ping_timeout=10)  # notice a lost phone within 20 seconds

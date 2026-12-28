@@ -4,21 +4,14 @@ import json
 
 import pytest
 
-from server import config, db, llm
+from server import db, llm
 from server.engine import HOME, SECRET
 from server.gates.door import Door
 from server.llm import Reading, check
 from server.understand import by_rules
 
 
-@pytest.fixture(autouse=True)
-def offline(monkeypatch, tmp_path):
-    """No language model, and an empty database."""
-    async def none(expects, text):
-        return None
-    monkeypatch.setattr(llm, "read", none)
-    monkeypatch.setattr(config, "DB_PATH", tmp_path / "test.db")
-    monkeypatch.setattr(db, "_db", None)
+pytestmark = pytest.mark.usefixtures("offline")
 
 
 def talk(*said, lang="en", gate=None):

@@ -153,11 +153,10 @@ function choose(gate) {
     button.nextElementSibling.hidden = !open;
   }
   sculpt(gate);
-  const ready = gate === "door";
-  $("launch").textContent = words(!ready ? "soon" : pages ? "watch" : "tryDelivery");
-  $("launch").setAttribute("aria-disabled", !ready);
-  if (ready) $("launch").href = "#door";
-  else $("launch").removeAttribute("href");
+  const label = { door: "tryDelivery", call: "tryCall", vendor: "tryVendor", approve: "tryApprove" }[gate];
+  const recorded = gate === "door"; // on GitHub Pages only this gate can be shown
+  $("launch").textContent = words(!pages ? label : recorded ? "watch" : "downloadAgent");
+  $("launch").href = pages && !recorded ? "#download" : `#${gate}`;
 }
 for (const button of buttons) button.addEventListener("click", () => choose(button.dataset.gate));
 
