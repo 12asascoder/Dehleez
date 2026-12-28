@@ -22,7 +22,7 @@ jobs:
       - name: Build
         run: |
           cp -r web _site
-          cp docs/sample-*.json _site/
+          cp -r docs/demo _site/demo
           sed -i 's/data-site="app"/data-site="pages"/' _site/index.html
           grep -q '<html lang="en" data-site="pages">' _site/index.html
       - uses: actions/configure-pages@v6

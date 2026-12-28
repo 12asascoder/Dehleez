@@ -7,9 +7,9 @@
 <p align="center">An AI doorkeeper you simply talk to, in English or Hindi. He checks and explains. A person decides.</p>
 
 <p align="center">
-  <a href="https://github.com/12asascoder/Dehleez/archive/refs/heads/main.zip"><b>Download Dehleez</b></a> ·
+  <a href="mailto:arnavpuggal21@gmail.com?subject=Access%20to%20Dehleez&amp;body=Hello%20Arnav%2C%0D%0A%0D%0AI%20would%20like%20to%20use%20Dehleez.%0D%0A%0D%0AMy%20name%3A%0D%0AWhere%20I%20would%20use%20it%20%28home%2C%20office%2C%20building%29%3A%0D%0ALanguage%20%28English%20or%20Hindi%29%3A%0D%0A"><b>Request access</b></a> ·
   <a href="https://12asascoder.github.io/Dehleez/">Project page</a> ·
-  <a href="https://12asascoder.github.io/Dehleez/#door">Watch a conversation</a>
+  <a href="https://12asascoder.github.io/Dehleez/#door"><b>Try the demo</b></a>
 </p>
 
 There is nothing to type. A visitor speaks, Dehleez listens, answers aloud with his lips moving to each sound, and passes a short summary to the resident's phone. Speech recognition, the voice and the language model all run on your own computer. There are no API keys and no paid services.
@@ -98,7 +98,7 @@ It prints an address such as `https://some-words.trycloudflare.com`. Put it in `
 ALLOWED_ORIGINS=https://some-words.trycloudflare.com
 ```
 
-The address changes every time, has no uptime promise and is meant for testing. For a lasting address, use a named tunnel with your own domain. Audio is encrypted on the way, but it passes through Cloudflare, which could read it. We have not tested this route yet.
+A new address can take 5 to 10 minutes to open, so wait for it instead of starting again. The address changes every time, has no uptime promise and is meant for testing. For a lasting address, use a named tunnel with your own domain. Audio is encrypted on the way, but it passes through Cloudflare, which could read it.
 
 ### On a Linux server
 

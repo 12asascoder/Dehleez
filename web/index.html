@@ -24,7 +24,7 @@
       <nav id="nav"><a href="#gates" data-i18n="navGates"></a><a href="#workflow" data-i18n="navHow"></a><a href="#safety" data-i18n="navSafety"></a></nav>
       <button type="button" class="langs ghost"></button>
       <a class="button dark cta" data-only="app" href="#door" data-i18n="try"></a>
-      <a class="button dark cta" data-only="pages" href="#download" data-i18n="download"></a>
+      <a class="button dark cta" data-only="pages" href="#door" data-i18n="watch"></a>
       <button type="button" id="menu" data-i18n-label="menu">☰</button>
     </header>
     <div class="intro">
@@ -32,8 +32,8 @@
       <p data-i18n="heroText"></p>
       <div class="actions">
         <a class="button dark" data-only="app" href="#door" data-i18n="talk"></a>
-        <a class="button dark" data-only="pages" href="https://github.com/12asascoder/Dehleez/archive/refs/heads/main.zip" data-i18n="downloadAgent"></a>
-        <a class="button ghost" data-only="pages" href="#door" data-i18n="watch"></a>
+        <a class="button dark" data-only="pages" href="#door" data-i18n="watch"></a>
+        <a class="button ghost" data-only="pages" href="mailto:arnavpuggal21@gmail.com?subject=Access%20to%20Dehleez&amp;body=Hello%20Arnav%2C%0D%0A%0D%0AI%20would%20like%20to%20use%20Dehleez.%0D%0A%0D%0AMy%20name%3A%0D%0AWhere%20I%20would%20use%20it%20%28home%2C%20office%2C%20building%29%3A%0D%0ALanguage%20%28English%20or%20Hindi%29%3A%0D%0A" data-i18n="request"></a>
         <button type="button" id="explore" class="ghost" data-only="app" data-i18n="exploreShort"></button>
       </div>
     </div>
@@ -67,17 +67,18 @@
     </div>
   </div></section>
 
-  <section id="download" class="wrap" data-only="pages">
-    <h2 data-i18n="getTitle"></h2>
+  <section id="access" class="wrap" data-only="pages">
+    <h2 data-i18n="accessTitle"></h2>
     <ol class="steps">
       <li><h3 data-i18n="get1"></h3><p data-i18n="get1Text"></p></li>
-      <li><h3 data-i18n="get2"></h3><p><code>./start.sh</code></p><p data-i18n="get2Text"></p></li>
-      <li><h3 data-i18n="get3"></h3><p><code>http://localhost:8000</code></p><p data-i18n="get3Text"></p></li>
+      <li><h3 data-i18n="get2"></h3><p data-i18n="get2Text"></p></li>
+      <li><h3 data-i18n="get3"></h3><p data-i18n="get3Text"></p></li>
     </ol>
     <div class="actions">
-      <a class="button dark" href="https://github.com/12asascoder/Dehleez/archive/refs/heads/main.zip" data-i18n="downloadAgent"></a>
+      <a class="button dark" href="mailto:arnavpuggal21@gmail.com?subject=Access%20to%20Dehleez&amp;body=Hello%20Arnav%2C%0D%0A%0D%0AI%20would%20like%20to%20use%20Dehleez.%0D%0A%0D%0AMy%20name%3A%0D%0AWhere%20I%20would%20use%20it%20%28home%2C%20office%2C%20building%29%3A%0D%0ALanguage%20%28English%20or%20Hindi%29%3A%0D%0A" data-i18n="request"></a>
       <a class="button ghost" href="https://github.com/12asascoder/Dehleez" data-i18n="source"></a>
     </div>
+    <p><span data-i18n="orWrite"></span> <strong>arnavpuggal21@gmail.com</strong></p>
   </section>
 
   <section id="safety" class="wrap"><h2 data-i18n="safetyTitle"></h2>
@@ -95,7 +96,7 @@
           <button type="button" data-night="false" data-i18n-label="light"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg></button>
           <button type="button" data-night="true" data-i18n-label="darkMode"><svg viewBox="0 0 24 24"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/></svg></button>
         </div></div>
-      <div><h4 data-i18n="product"></h4><a href="#gates" data-i18n="navGates"></a><a href="#workflow" data-i18n="navHow"></a><a data-only="pages" href="#download" data-i18n="download"></a><a data-only="app" href="#resident" data-i18n="residentTitle"></a></div>
+      <div><h4 data-i18n="product"></h4><a href="#gates" data-i18n="navGates"></a><a href="#workflow" data-i18n="navHow"></a><a data-only="pages" href="#access" data-i18n="request"></a><a data-only="app" href="#resident" data-i18n="residentTitle"></a></div>
       <div><h4 data-i18n="socials"></h4><a href="https://github.com/12asascoder/Dehleez" target="_blank" rel="noopener">GitHub</a></div>
       <div><h4 data-i18n="legal"></h4><button type="button" data-info="privacy" data-i18n="privacyTitle"></button><button type="button" data-info="terms" data-i18n="termsTitle"></button></div>
     </div>
@@ -123,6 +124,16 @@
         <div id="before">
           <button type="button" id="start" class="dark"></button>
           <p class="small" id="notice"></p>
+        </div>
+        <div id="demo" data-only="pages" hidden>
+          <h2 id="say-title" tabindex="-1" data-i18n="canSay"></h2>
+          <div id="say"></div>
+          <div class="phone">
+            <h2 data-i18n="onPhone"></h2>
+            <p id="demo-empty" class="small" data-i18n="phoneQuiet"></p>
+            <ul id="demo-items" class="alerts" aria-live="polite"></ul>
+            <button type="button" id="late"></button>
+          </div>
         </div>
         <div id="controls" hidden>
           <button type="button" id="stop" data-only="app" data-i18n="stop"></button>
@@ -159,7 +170,7 @@
         <p id="live-state" class="status" role="status"></p>
         <p id="announce" class="visually-hidden" role="status"></p>
         <p id="empty" data-i18n="noAlerts"></p>
-        <ul id="items"></ul>
+        <ul id="items" class="alerts"></ul>
         <div class="tools">
           <button type="button" id="new-link" data-i18n="newLink"></button>
           <button type="button" id="clear" data-i18n="clearAll"></button>

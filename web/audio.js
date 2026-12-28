@@ -26,11 +26,18 @@ export const micOn = () => mic !== null;
 
 // ---------- playback ----------
 
-// Queues one sentence with its mouth cues.
+// A small audio file from the project page
+export const decode = (bytes) => context.decodeAudioData(bytes);
+
 export function play(samples, rate, mouth) {
   const buffer = context.createBuffer(1, samples.length, rate);
   const channel = buffer.getChannelData(0);
   for (let i = 0; i < samples.length; i++) channel[i] = samples[i] / 32768;
+  queue(buffer, mouth);
+}
+
+// Queues one sentence with its mouth cues.
+export function queue(buffer, mouth) {
   const source = context.createBufferSource();
   source.buffer = buffer;
   source.connect(speaker);

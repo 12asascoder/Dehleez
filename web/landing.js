@@ -154,9 +154,8 @@ function choose(gate) {
   }
   sculpt(gate);
   const label = { door: "tryDelivery", call: "tryCall", vendor: "tryVendor", approve: "tryApprove" }[gate];
-  const recorded = gate === "door"; // on GitHub Pages only this gate can be shown
-  $("launch").textContent = words(!pages ? label : recorded ? "watch" : "downloadAgent");
-  $("launch").href = pages && !recorded ? "#download" : `#${gate}`;
+  $("launch").textContent = words(label);
+  $("launch").href = `#${gate}`;
 }
 for (const button of buttons) button.addEventListener("click", () => choose(button.dataset.gate));
 

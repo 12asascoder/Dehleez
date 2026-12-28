@@ -29,7 +29,7 @@ COMPANIES = ["Amazon", "Flipkart", "Blue Dart", "Delhivery", "DTDC", "Swiggy", "
 COMMANDS = {  # checked in this order
     "secret": r"\b(otp|pin|cvv|password|passcode|one time (password|code)|bank details|upi|send (me )?money)\b"
               r"|ओटीपी|ओ टी पी|पासवर्ड|पिन (नंबर|बता|दी|दे)|यूपीआई|पैसे (भेज|दे|दो)",
-    "home": r"\b(is|are) (there )?(any ?(one|body)|some ?(one|body)|he|she|they|the (owner|resident|family)|\w+) "
+    "home": r"\b(is|are) (?!you there\b)(there )?(any ?(one|body)|some ?(one|body)|he|she|they|the (owner|resident|family)|\w+) "
             r"(at |in |back )?(home|in|inside|there)\b|\bwhen (will|do|does) .*(home|back|return)"
             r"|कोई (घर|अंदर)|घर (पर|में|पे) .*(है|हैं|हो|कौन)|घर कब",
     "human": r"\b(call|get|speak to|talk to|want|need) (me )?(a |the |some )?(human|person|someone|real person|owner|manager)\b"

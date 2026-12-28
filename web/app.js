@@ -1,13 +1,13 @@
 import { mountFace, setMood, setState, speakTimed, stopSpeaking } from "./avatar.js";
 import * as audio from "./audio.js";
+import * as demo from "./demo.js";
 import { showLanding, translateLanding } from "./landing.js";
 import { hideResident, showResident, translateResident } from "./resident.js";
 import { STRINGS } from "./strings.js";
 
 const GATES = ["door", "call", "vendor", "approve"];
-// On GitHub Pages there is no server to talk to, so the page plays a recorded conversation
+// On GitHub Pages there is no server to talk to, so the page offers a demo
 const PAGES = document.documentElement.dataset.site === "pages";
-const READY = PAGES ? ["door"] : GATES;
 
 const $ = (id) => document.getElementById(id);
 const t = (key) => STRINGS[lang][key];
@@ -50,7 +50,7 @@ function setTitle() {
 
 function labelGate() {
   $("gate-title").textContent = t(`${gate}Title`);
-  $("gate-intro").textContent = t(!READY.includes(gate) ? "getFirst" : canStart() ? `${gate}Intro` : "needsLink");
+  $("gate-intro").textContent = t(PAGES ? "demoIntro" : canStart() ? `${gate}Intro` : "needsLink");
   $("before").hidden = !canStart() || !$("controls").hidden;
   for (const tab of document.querySelectorAll(".tabs a")) {
     tab.toggleAttribute("aria-current", tab.hash === location.hash);
@@ -61,7 +61,7 @@ function labelGate() {
 
 // Callers come with a private link. The token leaves the address bar at once.
 const callToken = () => sessionStorage.getItem("call");
-const canStart = () => READY.includes(gate) && (gate !== "call" || Boolean(callToken()));
+const canStart = () => PAGES || gate !== "call" || Boolean(callToken());
 
 function takeToken() {
   const [name, token] = location.hash.slice(1).split("=");
@@ -157,6 +157,10 @@ function hangUp() {
   quiet();
   setMood("neutral");
   setActive(false);
+  if (PAGES) {
+    demo.reset();
+    $("start").textContent = t("play");
+  }
 }
 
 // End the conversation and say why
@@ -171,7 +175,7 @@ async function start() {
   hangUp();
   audio.unlock(); // must happen inside the tap
   if (PAGES) {
-    playSample();
+    startDemo();
     return;
   }
   $("captions").replaceChildren();
@@ -305,63 +309,49 @@ $("stop").addEventListener("click", interrupt);
 $("human").addEventListener("click", () => send({ type: "human" }));
 $("end").addEventListener("click", () => (PAGES ? hangUp() : send({ type: "end" })));
 
-// ---------- the recorded conversation on GitHub Pages ----------
+// ---------- the demo on GitHub Pages ----------
 
-const pause = (ms) => new Promise((done) => setTimeout(done, ms));
-
-async function playSample() {
+async function startDemo() {
   const mine = attempt;
   const stopped = () => mine !== attempt;
   $("captions").replaceChildren();
-  let lines;
+  showProblem(null);
   try {
-    const response = await fetch(`sample-${lang}.json`);
-    if (!response.ok) throw new Error(response.status);
-    lines = await response.json();
+    await demo.start(gate, lang, {
+      stopped,
+      heard: (text) => {
+        showPartial("");
+        caption("you", text);
+        setStatus("thinking");
+      },
+      partial: (text) => {
+        audio.stopPlayback();
+        stopSpeaking();
+        setStatus("listening");
+        showPartial(text);
+      },
+      say: (text, mood) => {
+        audio.stopPlayback();
+        stopSpeaking();
+        caption("dehleez", text);
+        setMood(mood);
+        setStatus("speaking");
+      },
+      quiet: () => {
+        stopSpeaking();
+        setStatus("idle");
+        setMood("neutral");
+      },
+      active: setActive,
+    }, t);
   } catch {
     if (!stopped()) giveUp("noSample");
-    return;
   }
-  if (stopped()) return;
-  setActive(true);
-  for (const { who, text, mood, rate, sentences } of lines) {
-    if (who === "you") {
-      setStatus("listening");
-      const words = text.split(" ");
-      for (let i = 1; i <= words.length; i++) {
-        await pause(260);
-        if (stopped()) return;
-        showPartial(words.slice(0, i).join(" "));
-      }
-      showPartial("");
-      caption("you", text);
-      setStatus("thinking");
-      await pause(700);
-      if (stopped()) return;
-      continue;
-    }
-    caption("dehleez", text);
-    setMood(mood);
-    setStatus("speaking");
-    if (audio.canPlay()) {
-      for (const { pcm, cues } of sentences) {
-        const bytes = Uint8Array.from(atob(pcm), (c) => c.charCodeAt(0));
-        audio.play(new Int16Array(bytes.buffer), rate, cues);
-      }
-      await audio.playedOut();
-    } else {
-      await speakTimed(text);
-    }
-    if (stopped()) return;
-    stopSpeaking();
-  }
-  hangUp();
 }
-
 
 for (const button of document.querySelectorAll(".langs")) {
   button.addEventListener("click", () => {
-    if (PAGES) hangUp(); // the recording is in one language
+    if (PAGES) hangUp(); // a demo is in one language
     setLang(lang === "en" ? "hi" : "en");
   });
 }

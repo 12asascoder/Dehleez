@@ -263,17 +263,11 @@ function make(tag, text, name) {
   return el;
 }
 
-function choice(label, act, name) {
-  const button = make("button", words(label), name);
-  button.type = "button";
-  button.addEventListener("click", () => {
-    complain("");
-    act();
-  });
-  return button;
-}
+const same = (a, b) => ["type", "id", "answer", "accept", "approve"].every((key) => a[key] === b[key]);
 
-function render(item) {
+// One alert. `act` receives the resident's tap; `allowed`, if given, lists the only taps to offer.
+export function alertCard(item, act, allowed) {
+
   const { id } = item;
   const card = make("li");
   card.dataset.id = id;
@@ -286,6 +280,13 @@ function render(item) {
   }
   card.append(make("h2", titleOf(item)), when, facts);
   const choices = make("div", "", "choices");
+  const offer = (label, message, name) => {
+    if (allowed && !allowed.some((tap) => same(tap, message))) return;
+    const button = make("button", words(label), name);
+    button.type = "button";
+    button.addEventListener("click", () => act(message));
+    choices.append(button);
+  };
 
   if (item.gate === "vendor" && !item.wants_human) {
     for (const match of item.matches) card.append(make("p", fill("matchLine", match)));
@@ -293,8 +294,8 @@ function render(item) {
     else if (item.review) card.append(make("p", words(`review_${item.review}`)));
     else {
       card.append(make("p", words("needsReview")));
-      choices.append(choice("reviewYes", () => send({ type: "review", id, accept: true })),
-        choice("reviewNo", () => send({ type: "review", id, accept: false }), "danger"));
+      offer("reviewYes", { type: "review", id, accept: true });
+      offer("reviewNo", { type: "review", id, accept: false }, "danger");
     }
   }
   if (item.gate === "approve") {
@@ -303,18 +304,25 @@ function render(item) {
     const left = item.expires - Date.now() / 1000 - clock;
     if (item.state === "awaiting" && left <= 0) item.state = "expired"; // the server decides the same
     state.textContent = fill(`s_${item.state}`, { time: remaining(left) });
-    const decide = (approve) => () => send({ type: "decide", id, approve, hash: item.hash });
-    if (item.state === "awaiting") choices.append(choice("approve", decide(true), "dark"));
-    if (["awaiting", "held"].includes(item.state)) choices.append(choice("deny", decide(false), "danger"));
+    const decision = (approve) => ({ type: "decide", id, approve, hash: item.hash });
+    if (item.state === "awaiting") offer("approve", decision(true), "dark");
+    if (["awaiting", "held"].includes(item.state)) offer("deny", decision(false), "danger");
   }
   if (item.waiting && !item.answer) {
     for (const answer of item.options ?? []) {
-      choices.append(choice(`ans_${answer}`, () => send({ type: "answer", id, answer })));
+      offer(`ans_${answer}`, { type: "answer", id, answer });
     }
   }
   if (choices.children.length) card.append(choices);
+  return card;
+}
 
-  const old = $("items").querySelector(`[data-id="${id}"]`);
+function render(item) {
+  const card = alertCard(item, (message) => {
+    complain("");
+    send(message);
+  });
+  const old = $("items").querySelector(`[data-id="${item.id}"]`);
   if (old) {
     const focused = old.contains(document.activeElement);
     old.replaceWith(card);
@@ -334,7 +342,7 @@ function renderAll() {
   for (const item of items.values()) render(item);
 }
 
-const remaining = (seconds) => {
+export const remaining = (seconds) => {
   const s = Math.max(0, Math.ceil(seconds));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };

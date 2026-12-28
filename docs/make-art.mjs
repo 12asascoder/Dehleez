@@ -1,5 +1,4 @@
-// Makes the recorded conversations for the GitHub Pages site and the animated pictures for the
-// README. The words come from the real door gate, the voice from Piper, the lips from mouth.js.
+// Makes the animated pictures for the README. The words come from the real door gate, the voice from Piper, the lips from mouth.js.
 // Run after changing any of them:  node docs/make-art.mjs [path to the venv's python]
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -11,7 +10,7 @@ const python = process.argv[2] ?? `${homedir()}/.venvs/dehleez/bin/python`;
 const source = readFileSync(`${root}web/mouth.js`, "utf8");
 const { poseAt, draw } = await import(`data:text/javascript,${encodeURIComponent(source)}`);
 
-// ---------- the conversations ----------
+// ---------- the conversation ----------
 
 const samples = JSON.parse(execFileSync(python, ["-c", `
 import base64, json, tempfile
@@ -48,7 +47,6 @@ for lang, said in {
     out[lang] = lines
 print(json.dumps(out))
 `], { cwd: root, encoding: "utf8", maxBuffer: 2 ** 26 }));
-for (const [lang, lines] of Object.entries(samples)) writeFileSync(`${root}docs/sample-${lang}.json`, JSON.stringify(lines));
 
 const THINK = 700; // Dehleez answers about this long after the visitor stops
 let clock = 500;

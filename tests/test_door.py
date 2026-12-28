@@ -195,3 +195,9 @@ def test_messages_are_deleted_after_a_day(monkeypatch):
     ("delivery from Delhivery", "Delhivery"), ("I am from Delivery", None), ("डेल्हीवरी से", "डेल्हीवरी")])
 def test_delivering_is_not_a_company(text, company):
     assert company_of(text) == company
+
+
+@pytest.mark.parametrize("text,intent", [
+    ("Hello? Are you there?", "answer"), ("Are they there?", "home"), ("Is she home?", "home"), ("Are you home?", "home")])
+def test_asking_whether_dehleez_is_there_is_not_asking_who_is_home(text, intent):
+    assert by_rules(text, "wait").intent == intent
