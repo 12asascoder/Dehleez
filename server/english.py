@@ -13,7 +13,7 @@ SAY = {
     "verma": "ʋˈʌɾmaː", "sharma": "ʃˈʌɾmaː", "nivaro": "nɪʋˈaːɾoː", "nivara": "nɪʋˈaːɾaː", "nivaara": "nɪʋˈaːɾaː",
     "rivan": "ɾɪʋˈaːn", "daroo": "dˈaːɾuː", "daro": "dˈaːɾoː", "rupee": "ɾuːpˈiː", "rupees": "ɾuːpˈiːz",
     "delhivery": "dɛːlˈɪʋəɾiː", "india": "ˈɪɳɖɪjaː", "welcome": "ʋˈeːlkəm", "goodbye": "ɡˌʊɖbˈaːɪ",
-    "approve": "ˌəpɾˈuːʋ", "approved": "ˌəpɾˈuːʋɖ",
+    "here": "hˈiːjəɾ", "approve": "ˌəpɾˈuːʋ", "approved": "ˌəpɾˈuːʋɖ",
 }
 NAMES = re.compile(r"\b(" + "|".join(SAY) + r")\b", re.IGNORECASE)
 
