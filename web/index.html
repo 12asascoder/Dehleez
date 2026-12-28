@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Dwarpal</title>
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="#home">Dwarpal <span lang="hi">द्वारपाल</span></a>
+  <div class="langs" role="group" data-i18n-label="language" aria-label="Language">
+    <button type="button" data-lang="en" lang="en" aria-pressed="true">English</button>
+    <button type="button" data-lang="hi" lang="hi" aria-pressed="false">हिन्दी</button>
+  </div>
+</header>
+
+<noscript><p class="notice">Dwarpal needs JavaScript to run.</p></noscript>
+
+<main>
+  <section id="screen-home" class="home">
+    <div class="face-slot" data-face-slot></div>
+    <div class="home-body">
+      <h1 tabindex="-1" data-i18n="homeTitle">Which gate do you need?</h1>
+      <p data-i18n="homeIntro">Dwarpal is an AI doorkeeper. It checks and explains; a person decides.</p>
+      <nav class="gates" data-i18n-label="gates" aria-label="Gates">
+        <a href="#door"><strong data-i18n="doorTitle">Door</strong><span data-i18n="doorNote">For someone standing outside</span></a>
+        <a href="#call"><strong data-i18n="callTitle">Caller</strong><span data-i18n="callNote">For someone opening a shared link</span></a>
+        <a href="#vendor"><strong data-i18n="vendorTitle">Vendor screening</strong><span data-i18n="vendorNote">Check a company against a test list</span></a>
+        <a href="#approve"><strong data-i18n="approveTitle">Action approval</strong><span data-i18n="approveNote">Hold a mock payment for a person</span></a>
+        <a href="#resident"><strong data-i18n="residentTitle">Resident phone</strong><span data-i18n="residentNote">Pair a phone to get alerts</span></a>
+      </nav>
+
+      <h2 data-i18n="supportTitle">This browser</h2>
+      <ul id="support" class="support"></ul>
+
+      <details id="face-check">
+        <summary data-i18n="faceCheck">Check the face</summary>
+        <div class="chips" role="group" data-i18n-label="states" aria-label="States">
+          <button type="button" data-state="idle" data-i18n="idle">Idle</button>
+          <button type="button" data-state="listening" data-i18n="listening">Listening</button>
+          <button type="button" data-state="thinking" data-i18n="thinking">Thinking</button>
+          <button type="button" data-speak data-i18n="speaking">Speaking</button>
+        </div>
+        <div class="chips" role="group" data-i18n-label="expressions" aria-label="Expressions">
+          <button type="button" data-mood="neutral" data-i18n="neutral">Neutral</button>
+          <button type="button" data-mood="concerned" data-i18n="concerned">Concerned</button>
+          <button type="button" data-mood="refusing" data-i18n="refusing">Refusing</button>
+        </div>
+        <div class="chips" role="group" data-i18n-label="mouths" aria-label="Mouth shapes">
+          <button type="button" data-mouth="sil">rest</button>
+          <button type="button" data-mouth="PP">m b p</button>
+          <button type="button" data-mouth="FF">f v</button>
+          <button type="button" data-mouth="TH">th</button>
+          <button type="button" data-mouth="DD">t d n l</button>
+          <button type="button" data-mouth="KK">k g</button>
+          <button type="button" data-mouth="CH">sh ch</button>
+          <button type="button" data-mouth="SS">s z</button>
+          <button type="button" data-mouth="RR">r</button>
+          <button type="button" data-mouth="AA">aa</button>
+          <button type="button" data-mouth="EH">eh</button>
+          <button type="button" data-mouth="EE">ee</button>
+          <button type="button" data-mouth="OH">oh</button>
+          <button type="button" data-mouth="OO">oo</button>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section id="screen-talk" class="talk" hidden>
+    <h1 id="gate-title" tabindex="-1"></h1>
+    <div class="face-slot" data-face-slot></div>
+    <p id="status" class="status" role="status" data-state="idle"></p>
+    <p id="problem" class="notice problem" role="alert" hidden></p>
+    <div id="before" class="before">
+      <p id="gate-intro"></p>
+      <button type="button" id="start" class="primary" data-i18n="start">Start</button>
+      <p class="small" data-i18n="privacy"></p>
+    </div>
+    <div class="subtitles">
+      <div id="captions" role="log" aria-live="polite" data-i18n-label="captions" aria-label="Captions"></div>
+      <p id="partial" class="you" aria-hidden="true" hidden></p>
+    </div>
+    <div id="controls" class="controls" hidden>
+      <button type="button" id="stop" data-i18n="stop">Stop talking</button>
+      <button type="button" id="human" data-i18n="human">Call a human</button>
+      <button type="button" id="end" class="danger" data-i18n="end">End</button>
+    </div>
+  </section>
+
+  <section id="screen-resident" class="plain" hidden>
+    <h1 tabindex="-1" data-i18n="residentTitle">Resident phone</h1>
+    <p data-i18n="residentSoon"></p>
+    <p><a href="#home" data-i18n="back">Back to the gates</a></p>
+  </section>
+</main>
+
+<template id="face">
+<svg class="face" viewBox="0 0 320 340" role="img" aria-label="Dwarpal, a doorkeeper with a red turban and a moustache" data-state="idle" data-mood="neutral">
+  <defs>
+    <radialGradient id="g-skin" gradientUnits="userSpaceOnUse" cx="146" cy="152" r="112"><stop offset="0" stop-color="#d0925f"/><stop offset=".55" stop-color="#b9794b"/><stop offset="1" stop-color="#8a5330"/></radialGradient>
+    <linearGradient id="g-neck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f3f23"/><stop offset="1" stop-color="#a5683f"/></linearGradient>
+    <radialGradient id="g-turban" gradientUnits="userSpaceOnUse" cx="136" cy="60" r="120"><stop offset="0" stop-color="#c8385a"/><stop offset=".6" stop-color="#9e2140"/><stop offset="1" stop-color="#6a122a"/></radialGradient>
+    <linearGradient id="g-coat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#17666b"/><stop offset="1" stop-color="#083338"/></linearGradient>
+    <linearGradient id="g-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3cf72"/><stop offset="1" stop-color="#b98324"/></linearGradient>
+    <linearGradient id="g-nose" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e0a878" stop-opacity=".75"/><stop offset="1" stop-color="#7a4526" stop-opacity=".5"/></linearGradient>
+    <radialGradient id="g-iris"><stop offset="0" stop-color="#8a5428"/><stop offset="1" stop-color="#3b2010"/></radialGradient>
+    <linearGradient id="g-eye" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfc6ba"/><stop offset=".45" stop-color="#fffdf8"/></linearGradient>
+    <linearGradient id="g-hair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3d39"/><stop offset="1" stop-color="#1c1513"/></linearGradient>
+    <linearGradient id="g-lip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a4554a"/><stop offset="1" stop-color="#8a4138"/></linearGradient>
+    <radialGradient id="g-cavity" cx=".5" cy=".7" r=".7"><stop offset="0" stop-color="#4d1519"/><stop offset="1" stop-color="#1d0608"/></radialGradient>
+    <clipPath id="c-mouth"><path data-part="inner"/></clipPath>
+    <clipPath id="c-eyes"><path d="M113 157Q130 140 147 157 130 171 113 157ZM173 157Q190 140 207 157 190 171 173 157Z"/></clipPath>
+  </defs>
+  <g class="body">
+    <path fill="url(#g-coat)" d="M22 340c2-52 34-76 88-86h100c54 10 86 34 88 86z"/>
+    <path class="shirt" d="M132 246h56l-28 52z"/>
+    <path class="lapel" d="M130 246l30 60-22 34H92zM190 246l-30 60 22 34h46z"/>
+    <path class="braid" d="M34 306c10-22 28-34 52-41M286 306c-10-22-28-34-52-41"/>
+    <circle fill="url(#g-gold)" cx="160" cy="318" r="6"/>
+    <path fill="url(#g-gold)" d="M214 288l8 5 9-3-2 9 5 8-9 1-6 8-4-9-9-3 7-6z"/>
+    <path fill="url(#g-neck)" d="M132 216h56v34c-8 17-48 17-56 0z"/>
+  </g>
+  <g class="head"><g data-part="nod">
+    <path fill="url(#g-neck)" d="M96 146c-14-6-22 6-19 20 2 12 10 20 21 17zM224 146c14-6 22 6 19 20-2 12-10 20-21 17z"/>
+    <path fill="url(#g-skin)" data-part="face"/>
+    <path class="blush" d="M100 186q14-12 28 0-12 14-28 0zM192 186q14-12 28 0-16 14-28 0z"/>
+    <path class="fold-skin" d="M134 188q-9 9-13 23M186 188q9 9 13 23"/>
+    <g class="eyes">
+      <path fill="url(#g-eye)" d="M113 157Q130 140 147 157 130 171 113 157ZM173 157Q190 140 207 157 190 171 173 157Z"/>
+      <g clip-path="url(#c-eyes)">
+        <g class="pupils">
+          <circle fill="url(#g-iris)" cx="130" cy="156" r="8.5"/><circle class="ink" cx="130" cy="156" r="4.2"/><circle class="glint" cx="133" cy="153" r="2.1"/>
+          <circle fill="url(#g-iris)" cx="190" cy="156" r="8.5"/><circle class="ink" cx="190" cy="156" r="4.2"/><circle class="glint" cx="193" cy="153" r="2.1"/>
+        </g>
+        <path class="lids" d="M106 116h48v26q-24 6-48 0zM166 116h48v26q-24 6-48 0z"/>
+      </g>
+      <path class="lash" d="M112 157Q130 139 148 157M172 157Q190 139 208 157"/>
+      <path class="crease" d="M118 145q12-7 24 0M178 145q12-7 24 0M119 170q11 5 22 0M179 170q11 5 22 0"/>
+    </g>
+    <g data-part="brows">
+      <path class="brow brow-l" d="M111 136q17-12 36-3 1 3-2 3-16-4-33 3-3 0-1-3z"/>
+      <path class="brow brow-r" d="M209 136q-17-12-36-3-1 3 2 3 16-4 33 3 3 0 1-3z"/>
+    </g>
+    <path fill="url(#g-nose)" d="M157 150q-2 18-11 29c-3 7 4 10 8 8q6 4 12 0c4 2 11-1 8-8q-9-11-11-29-3-4-6 0z"/>
+    <path class="nostril" d="M150 186q3-3 6 0M164 186q3-3 6 0"/>
+    <path class="shade" data-part="shade"/>
+    <path fill="url(#g-cavity)" data-part="cavity"/>
+    <g clip-path="url(#c-mouth)">
+      <path class="tongue" data-part="tongue"/>
+      <path class="teeth-low" data-part="teethLow"/>
+      <path class="teeth" data-part="teeth"/>
+    </g>
+    <path class="lip-low" data-part="lowerLip"/>
+    <path fill="url(#g-lip)" data-part="upperLip"/>
+    <path class="shine" data-part="shine"/>
+    <g data-part="moustache">
+      <path fill="url(#g-hair)" d="M160 190c-9-5-22-4-31 5-6 6-14 7-19 1 1 12 17 17 30 10 8-4 14-5 20-5s12 1 20 5c13 7 29 2 30-10-5 6-13 5-19-1-9-9-22-10-31-5z"/>
+      <path class="strands" d="M156 194q-14-1-24 7M154 198q-10 0-18 5M164 194q14-1 24 7M166 198q10 0 18 5"/>
+    </g>
+    <g transform="translate(0 -9)">
+      <path class="cast" d="M94 140c40-18 92-18 132 0v8c-40-16-92-16-132 0z"/>
+      <path fill="url(#g-turban)" d="M82 134c-8-60 28-104 80-104s86 44 76 104c-44-22-112-22-156 0z"/>
+      <path class="fold" d="M84 118c30-34 74-52 128-66M92 84c26-24 56-38 92-46M130 108c36-6 68-22 92-40M174 113c24-4 46-14 60-26"/>
+      <path class="fold-light" d="M85 113c30-33 72-50 124-63M94 80c25-22 53-35 86-43M134 103c33-6 62-20 85-38"/>
+      <path fill="url(#g-gold)" d="M82 134c44-22 112-22 156 0l-1 9c-46-22-108-22-154 0z"/>
+      <path fill="url(#g-turban)" d="M150 38c-6-22 10-34 34-30-8 8-6 20-4 32z"/>
+      <circle fill="url(#g-gold)" cx="160" cy="112" r="9"/><circle class="gem" cx="160" cy="112" r="4.5"/><circle class="glint" cx="158.5" cy="110.5" r="1.3"/>
+    </g>
+  </g></g>
+  <g class="hand">
+    <path fill="url(#g-coat)" d="M236 306h54v34h-54z"/>
+    <path class="glove" d="M240 308c-3-18-4-30-15-41-7-8 4-16 11-9l9 9-3-38c-1-10 11-11 12-1l3 28 1-34c0-10 13-10 13 0l0 34 5-29c2-9 13-7 12 2l-4 33 6-14c4-8 13-4 11 4-5 20-9 36-14 56z"/>
+  </g>
+</svg>
+</template>
+</body>
+</html>

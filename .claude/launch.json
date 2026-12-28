@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "dwarpal", "runtimeExecutable": "/Users/user12/.venvs/dwarpal/bin/python", "runtimeArgs": ["-m", "server.main"], "port": 8000 }
+  ]
+}

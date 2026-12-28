@@ -1,0 +1,60 @@
+"""HTTP entry point. Run with: python -m server.main"""
+import asyncio
+from contextlib import asynccontextmanager
+
+import uvicorn
+from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+
+from . import config, stt, tts, ws
+
+HEADERS = {
+    "Content-Security-Policy": (
+        "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; "
+        "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    ),
+    "Permissions-Policy": "microphone=(self), camera=(), geolocation=()",
+    "Referrer-Policy": "no-referrer",
+    "X-Content-Type-Options": "nosniff",
+    "Cache-Control": "no-cache",
+}
+
+def load_models():
+    try:
+        stt.load()
+        tts.load()
+        tts.prepare(ws.SCRIPTED)
+    except Exception:
+        ws.log.exception("Speech models failed to load. Dwarpal cannot listen or speak.")
+
+
+@asynccontextmanager
+async def lifespan(app):
+    # In the background: the page opens while the models load.
+    loading = asyncio.create_task(asyncio.to_thread(load_models))
+    yield
+    loading.cancel()
+
+
+app = FastAPI(title="Dwarpal", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+
+
+@app.middleware("http")
+async def security_headers(request, call_next):
+    response = await call_next(request)
+    response.headers.update(HEADERS)
+    return response
+
+
+@app.get("/health")
+async def health():
+    return {"ok": True, "stt": stt.ready(), "tts": {lang: tts.ready(lang) for lang in config.VOICES}}
+
+
+app.add_api_websocket_route("/ws", ws.endpoint)
+app.mount("/", StaticFiles(directory=config.ROOT / "web", html=True))
+
+
+if __name__ == "__main__":
+    # One worker: live sessions are held in this process's memory.
+    uvicorn.run(app, host=config.HOST, port=config.PORT, ws_max_size=config.MAX_MESSAGE_BYTES)
