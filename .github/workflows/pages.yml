@@ -1,0 +1,33 @@
+# Publishes web/ as the project page. The same files are served by the agent itself.
+name: Project page
+on:
+  push:
+    branches: [main]
+    paths: [web/**, docs/**, .github/workflows/pages.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        run: |
+          cp -r web _site
+          cp docs/sample-*.json _site/
+          sed -i 's/data-site="app"/data-site="pages"/' _site/index.html
+          grep -q '<html lang="en" data-site="pages">' _site/index.html
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v5

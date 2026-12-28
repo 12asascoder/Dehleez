@@ -3,8 +3,8 @@ from .. import db
 from ..engine import Gate, Reply
 from ..understand import _plain
 
-GREETING = {"en": "Welcome. I am Dwarpal, an AI doorkeeper. May I have your name?",
-            "hi": "नमस्ते। मैं द्वारपाल हूँ, एक एआई दरबान। आपका शुभ नाम?"}
+GREETING = {"en": "Welcome. I am Dehleez, an AI doorkeeper. May I have your name?",
+            "hi": "नमस्ते। मैं दहलीज़ हूँ, एक एआई दरबान। आपका शुभ नाम?"}
 ASK = {
     "name": {"en": "May I have your name?", "hi": "आपका शुभ नाम?"},
     "purpose": {"en": "Thank you. What brings you here?", "hi": "धन्यवाद। आप किस काम से आए हैं?"},

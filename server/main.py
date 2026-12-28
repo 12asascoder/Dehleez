@@ -25,7 +25,7 @@ def load_models():
         tts.load()
         tts.prepare(ws.SCRIPTED)
     except Exception:
-        ws.log.exception("Speech models failed to load. Dwarpal cannot listen or speak.")
+        ws.log.exception("Speech models failed to load. Dehleez cannot listen or speak.")
 
 
 @asynccontextmanager
@@ -44,7 +44,7 @@ async def delete_old_messages():
         await asyncio.sleep(600)
 
 
-app = FastAPI(title="Dwarpal", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title="Dehleez", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 
 
 @app.middleware("http")

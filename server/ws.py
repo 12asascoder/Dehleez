@@ -49,8 +49,8 @@ parse = TypeAdapter(
     Annotated[Start | SetLang | Stop | Human | End, Field(discriminator="type")]
 ).validate_json
 
-NOT_BUILT = {"en": "Hello. I am Dwarpal, an AI doorkeeper. This gate is not open yet.",
-             "hi": "नमस्ते। मैं द्वारपाल हूँ, एक एआई दरबान। यह द्वार अभी खुला नहीं है।"}
+NOT_BUILT = {"en": "Hello. I am Dehleez, an AI doorkeeper. This gate is not open yet.",
+             "hi": "नमस्ते। मैं दहलीज़ हूँ, एक एआई दरबान। यह द्वार अभी खुला नहीं है।"}
 GATES = {"door": door.Door}
 SCRIPTED = [*engine.COMMON, *door.LINES, NOT_BUILT]  # spoken often, so prepared in advance
 
@@ -98,7 +98,7 @@ class Session:
         self.gate: engine.Gate | None = None
 
         self.ears = vad.Ears(vad.silero())
-        self.reply: asyncio.Task | None = None  # what Dwarpal is preparing or saying
+        self.reply: asyncio.Task | None = None  # what Dehleez is preparing or saying
         self.guess: asyncio.Task | None = None  # latest transcription of the open turn
         self.guess_spoken = 0  # how much speech that transcription covers
         self.unanswered: list[np.ndarray] = []  # a turn that has had no caption yet

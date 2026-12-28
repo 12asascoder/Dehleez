@@ -67,7 +67,7 @@ class Ears:
                 yield from self._outside(frame, p, barge_in)
 
     def _outside(self, frame, p, barge_in):
-        # While Dwarpal is talking, ask for longer and clearer speech so that
+        # While Dehleez is talking, ask for longer and clearer speech so that
         # leftover echo from the speaker does not count as an interruption.
         threshold = config.BARGE_IN_PROB if barge_in else START_PROB
         needed = max(START_FRAMES, round(config.BARGE_IN_MS / FRAME_MS)) if barge_in else START_FRAMES

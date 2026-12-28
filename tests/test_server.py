@@ -28,7 +28,7 @@ def origins(monkeypatch):
 
 def test_page_is_served_with_security_headers():
     r = client.get("/")
-    assert r.status_code == 200 and "Dwarpal" in r.text
+    assert r.status_code == 200 and "Dehleez" in r.text
     assert "default-src 'none'" in r.headers["content-security-policy"]
     assert "camera=()" in r.headers["permissions-policy"]
 

@@ -1,6 +1,6 @@
 // The face. CSS draws every pose of the eyes, brows and hand from data-state and data-mood;
 // the mouth, jaw and the small head movements of speech are drawn here, frame by frame.
-import { REST, SHAPES, cuesFromText, draw, poseAt } from "./mouth.js";
+import { REST, cuesFromText, draw, poseAt } from "./mouth.js";
 
 const face = document.getElementById("face").content.firstElementChild.cloneNode(true);
 const part = Object.fromEntries([...face.querySelectorAll("[data-part]")].map((el) => [el.dataset.part, el]));
@@ -8,7 +8,6 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 
 let track = null; // { cues, clock, loudness } while speaking
-let held = null; // a shape held still, for checking the face
 let speech = 0; // each new speech, or a stop, makes older ones give up
 let pose = [...REST];
 let smile = 1;
@@ -17,12 +16,7 @@ let before = 0;
 let running = false;
 
 export function mountFace(slot) {
-  slot.append(face);
-}
-
-export function setMouth(shape) {
-  held = shape;
-  wake();
+  slot.prepend(face);
 }
 
 export function setState(state) {
@@ -38,14 +32,12 @@ export function setMood(mood) {
 // normal speech and lets a quiet syllable open the mouth less than a loud one.
 export function follow(cues, clock, loudness = () => 1) {
   track = { cues, clock, loudness };
-  held = null;
   wake();
 }
 
 export function stopSpeaking() {
   speech++;
   track = null;
-  held = null;
   wake();
 }
 
@@ -72,7 +64,7 @@ function wake() {
 function frame(now) {
   const elapsed = Math.min(50, now - before);
   before = now;
-  let target = held ? SHAPES[held].at : REST;
+  let target = REST;
   let stress = 0;
   if (track && !reduced.matches) {
     const at = poseAt(track.cues, track.clock());

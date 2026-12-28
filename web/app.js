@@ -1,89 +1,12 @@
-import { mountFace, setMood, setMouth, setState, speakTimed, stopSpeaking } from "./avatar.js";
+import { mountFace, setMood, setState, speakTimed, stopSpeaking } from "./avatar.js";
 import * as audio from "./audio.js";
+import { showLanding, translateLanding } from "./landing.js";
+import { STRINGS } from "./strings.js";
 
-const STRINGS = {
-  en: {
-    language: "Language", gates: "Gates", states: "States", expressions: "Expressions",
-    mouths: "Mouth shapes", captions: "Captions",
-    homeTitle: "Which gate do you need?",
-    homeIntro: "Dwarpal is an AI doorkeeper. It checks and explains; a person decides.",
-    doorTitle: "Door", doorNote: "For someone standing outside",
-    doorIntro: "Tell Dwarpal who you are and why you have come.",
-    callTitle: "Caller", callNote: "For someone opening a shared link",
-    callIntro: "Tell Dwarpal who is calling and why. This is a web page, not a phone line.",
-    vendorTitle: "Vendor screening", vendorNote: "Check a company against a test list",
-    vendorIntro: "Demo only. Companies are compared with an invented list, not a real sanctions list.",
-    approveTitle: "Action approval", approveNote: "Hold a mock payment for a person",
-    approveIntro: "Demo only. No real payment exists.",
-    residentTitle: "Resident phone", residentNote: "Pair a phone to get alerts",
-    residentSoon: "Phone pairing is not in this version yet.",
-    back: "Back to the gates",
-    supportTitle: "This browser",
-    secure: "Secure page (HTTPS or localhost)", mic: "Microphone", audio: "Audio playback and capture",
-    socket: "Live connection", yes: "Ready", no: "Not available. Dwarpal needs this to talk.",
-    noSocket: "Not available. Dwarpal cannot run here.",
-    faceCheck: "Check the face", neutral: "Neutral", concerned: "Concerned", refusing: "Refusing",
-    faceSample: "Good evening. Please tell me who you are here to meet.",
-    privacy: "When you speak, your audio is processed on our server and is not stored.",
-    start: "Start",
-    stop: "Stop talking", human: "Call a human", end: "End",
-    idle: "Idle", listening: "Listening", thinking: "Thinking", speaking: "Speaking",
-    you: "You", dwarpal: "Dwarpal",
-    connecting: "Connecting.",
-    lost: "The connection dropped. Press Start to begin again.",
-    busy: "Dwarpal is busy with other visitors. Please try again in a minute.",
-    expired: "This conversation reached its time limit. Press Start to begin again.",
-    too_fast: "Too many messages at once. Press Start to begin again.",
-    bad_message: "That message could not be read. Please try again.",
-    mic_denied: "Dwarpal needs your microphone to talk with you. Allow it in your browser settings, then press Start.",
-    mic_missing: "No microphone was found. Connect one, then press Start.",
-    mic_lost: "The microphone stopped working. Press Start to begin again.",
-    no_stt: "Dwarpal is not ready to listen yet. Please try again in a minute.",
-    overloaded: "Dwarpal could not keep up just now. Please say it again.",
-    internal: "Something went wrong on our side. Please say it again.",
-  },
-  hi: {
-    language: "भाषा", gates: "द्वार", states: "स्थिति", expressions: "भाव",
-    mouths: "मुँह के आकार", captions: "बातचीत",
-    homeTitle: "आपको कौन सा द्वार चाहिए?",
-    homeIntro: "द्वारपाल एक एआई दरबान है। यह जाँचता और समझाता है; फ़ैसला इंसान करता है।",
-    doorTitle: "दरवाज़ा", doorNote: "बाहर खड़े व्यक्ति के लिए",
-    doorIntro: "द्वारपाल को बताइए कि आप कौन हैं और क्यों आए हैं।",
-    callTitle: "कॉलर", callNote: "भेजा गया लिंक खोलने वाले के लिए",
-    callIntro: "बताइए कि कौन बोल रहे हैं और क्यों। यह वेब पेज है, फ़ोन लाइन नहीं।",
-    vendorTitle: "विक्रेता जाँच", vendorNote: "कंपनी को परीक्षण सूची से मिलाइए",
-    vendorIntro: "केवल डेमो। कंपनियाँ एक काल्पनिक सूची से मिलाई जाती हैं, असली प्रतिबंध सूची से नहीं।",
-    approveTitle: "काम की मंज़ूरी", approveNote: "नकली भुगतान को इंसान के लिए रोकिए",
-    approveIntro: "केवल डेमो। कोई असली भुगतान नहीं होता।",
-    residentTitle: "निवासी का फ़ोन", residentNote: "सूचनाओं के लिए फ़ोन जोड़िए",
-    residentSoon: "फ़ोन जोड़ने की सुविधा अभी इस संस्करण में नहीं है।",
-    back: "द्वारों पर वापस",
-    supportTitle: "यह ब्राउज़र",
-    secure: "सुरक्षित पेज (HTTPS या localhost)", mic: "माइक्रोफ़ोन", audio: "आवाज़ सुनना और भेजना",
-    socket: "लाइव कनेक्शन", yes: "तैयार", no: "उपलब्ध नहीं। बात करने के लिए यह ज़रूरी है।",
-    noSocket: "उपलब्ध नहीं। द्वारपाल यहाँ नहीं चल सकता।",
-    faceCheck: "चेहरा जाँचिए", neutral: "सामान्य", concerned: "चिंतित", refusing: "मना करते हुए",
-    faceSample: "नमस्ते। कृपया बताइए, आप किससे मिलने आए हैं?",
-    privacy: "जब आप बोलते हैं, आपकी आवाज़ हमारे सर्वर पर समझी जाती है और सहेजी नहीं जाती।",
-    start: "शुरू कीजिए",
-    stop: "बोलना रोकिए", human: "इंसान को बुलाइए", end: "समाप्त",
-    idle: "रुका हुआ", listening: "सुन रहा है", thinking: "सोच रहा है", speaking: "बोल रहा है",
-    you: "आप", dwarpal: "द्वारपाल",
-    connecting: "जुड़ रहा है।",
-    lost: "कनेक्शन टूट गया। फिर से शुरू करने के लिए शुरू कीजिए दबाइए।",
-    busy: "द्वारपाल अभी दूसरे लोगों के साथ व्यस्त है। एक मिनट बाद फिर कोशिश कीजिए।",
-    expired: "इस बातचीत का समय पूरा हो गया। फिर से शुरू करने के लिए शुरू कीजिए दबाइए।",
-    too_fast: "एक साथ बहुत संदेश आए। फिर से शुरू करने के लिए शुरू कीजिए दबाइए।",
-    bad_message: "वह संदेश पढ़ा नहीं जा सका। कृपया फिर कोशिश कीजिए।",
-    mic_denied: "बात करने के लिए माइक्रोफ़ोन चाहिए। ब्राउज़र सेटिंग में अनुमति दीजिए, फिर शुरू कीजिए दबाइए।",
-    mic_missing: "कोई माइक्रोफ़ोन नहीं मिला। माइक्रोफ़ोन जोड़िए, फिर शुरू कीजिए दबाइए।",
-    mic_lost: "माइक्रोफ़ोन ने काम करना बंद कर दिया। फिर से शुरू करने के लिए शुरू कीजिए दबाइए।",
-    no_stt: "द्वारपाल अभी सुनने के लिए तैयार नहीं है। एक मिनट बाद फिर कोशिश कीजिए।",
-    overloaded: "द्वारपाल अभी साथ नहीं दे पाया। कृपया फिर से कहिए।",
-    internal: "हमारी ओर से कुछ गड़बड़ हुई। कृपया फिर से कहिए।",
-  },
-};
 const GATES = ["door", "call", "vendor", "approve"];
+const READY = ["door"]; // the gates that work so far
+// On GitHub Pages there is no server to talk to, so the page plays a recorded conversation
+const PAGES = document.documentElement.dataset.site === "pages";
 
 const $ = (id) => document.getElementById(id);
 const t = (key) => STRINGS[lang][key];
@@ -93,7 +16,7 @@ let gate = null;
 let socket = null;
 let status = "idle";
 let problem = null;
-let line = 0; // the line Dwarpal is saying now; 0 when quiet
+let line = 0; // the line Dehleez is saying now; 0 when quiet
 let attempt = 0; // goes up with every Start or hang-up
 let mouthCues = []; // for the sentence about to arrive
 
@@ -105,63 +28,51 @@ function setLang(next) {
   document.documentElement.lang = lang;
   for (const el of document.querySelectorAll("[data-i18n]")) el.textContent = t(el.dataset.i18n);
   for (const el of document.querySelectorAll("[data-i18n-label]")) el.setAttribute("aria-label", t(el.dataset.i18nLabel));
-  for (const el of document.querySelectorAll("[data-lang]")) el.setAttribute("aria-pressed", el.dataset.lang === lang);
+  for (const el of document.querySelectorAll(".langs")) {
+    el.textContent = t("otherLanguage");
+    el.lang = lang === "en" ? "hi" : "en";
+  }
+  $("start").textContent = t(PAGES ? "play" : "start");
+  $("notice").textContent = t(PAGES ? "sampleNote" : "privacy");
+  translateLanding(t);
   if (gate) labelGate();
   setStatus(status);
   showProblem(problem);
-  showSupport();
   setTitle();
   send({ type: "lang", lang });
 }
 
 function setTitle() {
-  const heading = document.querySelector("main > section:not([hidden]) h1").textContent;
-  document.title = location.hash.length > 1 ? `${heading} | Dwarpal` : "Dwarpal";
+  document.title = gate ? `${t(`${gate}Title`)} | Dehleez` : t("pageTitle");
 }
 
 function labelGate() {
   $("gate-title").textContent = t(`${gate}Title`);
-  $("gate-intro").textContent = t(`${gate}Intro`);
-}
-
-function showSupport() {
-  const media = isSecureContext && !!navigator.mediaDevices?.getUserMedia;
-  const checks = [
-    ["secure", isSecureContext, "no"],
-    ["mic", media, "no"],
-    ["audio", "AudioContext" in window && "AudioWorkletNode" in window, "no"],
-    ["socket", "WebSocket" in window, "noSocket"],
-  ];
-  $("support").replaceChildren(...checks.map(([name, ok, failure]) => {
-    const item = document.createElement("li");
-    item.dataset.ok = ok;
-    const label = document.createElement("span");
-    label.textContent = t(name);
-    const result = document.createElement("strong");
-    result.textContent = t(ok ? "yes" : failure);
-    item.append(label, result);
-    return item;
-  }));
+  $("gate-intro").textContent = t(READY.includes(gate) ? `${gate}Intro` : "gateSoon");
+  $("before").hidden = !READY.includes(gate) || !$("controls").hidden;
+  for (const tab of document.querySelectorAll(".tabs a")) {
+    tab.toggleAttribute("aria-current", tab.hash === location.hash);
+  }
 }
 
 // ---------- screens ----------
 
+let screen = "";
+
 function route() {
   const name = location.hash.slice(1);
-  const screen = GATES.includes(name) ? "talk" : name === "resident" ? "resident" : "home";
+  const next = GATES.includes(name) ? "talk" : name === "resident" ? "resident" : "home";
+  if (next === "home" && screen === "home") return; // a link within the page
+  screen = next;
   hangUp();
   gate = screen === "talk" ? name : null;
   for (const id of ["home", "talk", "resident"]) $(`screen-${id}`).hidden = id !== screen;
-  const section = $(`screen-${screen}`);
-  const slot = section.querySelector("[data-face-slot]");
-  if (slot) mountFace(slot);
-  if (gate) {
-    labelGate();
-    $("captions").replaceChildren();
-  }
+  $("captions").replaceChildren();
   showProblem(null);
   setTitle();
-  scrollTo(0, 0);
+  if (gate) labelGate();
+  if (screen === "home") showLanding(name);
+  else scrollTo({ top: 0, behavior: "instant" });
 }
 
 function setStatus(next) {
@@ -179,7 +90,7 @@ function showProblem(code) {
 
 function setActive(active) {
   $("screen-talk").classList.toggle("active", active);
-  $("before").hidden = active;
+  $("before").hidden = active || !READY.includes(gate);
   $("controls").hidden = !active;
 }
 
@@ -194,7 +105,7 @@ function caption(who, text) {
   words.prepend(speaker);
   if (who === "you") $("captions").replaceChildren(words);
   else {
-    $("captions").querySelector(".dwarpal")?.remove();
+    $("captions").querySelector(".dehleez")?.remove();
     $("captions").append(words);
   }
 }
@@ -242,6 +153,10 @@ function giveUp(code) {
 async function start() {
   hangUp();
   audio.unlock(); // must happen inside the tap
+  if (PAGES) {
+    playSample();
+    return;
+  }
   $("captions").replaceChildren();
   showProblem("connecting");
   const mine = ++attempt;
@@ -315,7 +230,7 @@ const receive = {
   async say({ id, text, mood, voice }) {
     line = id;
     showPartial("");
-    caption("dwarpal", text);
+    caption("dehleez", text);
     setMood(mood);
     if (voice && audio.canPlay()) {
       setStatus("thinking"); // until the first sound arrives
@@ -365,27 +280,72 @@ function showPartial(text) {
 $("start").addEventListener("click", start);
 $("stop").addEventListener("click", interrupt);
 $("human").addEventListener("click", () => send({ type: "human" }));
-$("end").addEventListener("click", () => send({ type: "end" }));
-// ---------- home ----------
+$("end").addEventListener("click", () => (PAGES ? hangUp() : send({ type: "end" })));
 
-$("face-check").addEventListener("click", async ({ target }) => {
-  const { state, mood, mouth, speak: sample } = target.dataset;
-  if (mood) setMood(mood);
-  if (state || mouth) stopSpeaking();
-  if (state) setStatus(state);
-  if (mouth) setMouth(mouth);
-  if (sample !== undefined) {
-    setStatus("speaking");
-    if (await speakTimed(t("faceSample"))) setStatus("idle");
+// ---------- the recorded conversation on GitHub Pages ----------
+
+const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+
+async function playSample() {
+  const mine = attempt;
+  const stopped = () => mine !== attempt;
+  $("captions").replaceChildren();
+  let lines;
+  try {
+    const response = await fetch(`sample-${lang}.json`);
+    if (!response.ok) throw new Error(response.status);
+    lines = await response.json();
+  } catch {
+    if (!stopped()) giveUp("noSample");
+    return;
   }
-});
+  if (stopped()) return;
+  setActive(true);
+  for (const { who, text, mood, rate, sentences } of lines) {
+    if (who === "you") {
+      setStatus("listening");
+      const words = text.split(" ");
+      for (let i = 1; i <= words.length; i++) {
+        await pause(260);
+        if (stopped()) return;
+        showPartial(words.slice(0, i).join(" "));
+      }
+      showPartial("");
+      caption("you", text);
+      setStatus("thinking");
+      await pause(700);
+      if (stopped()) return;
+      continue;
+    }
+    caption("dehleez", text);
+    setMood(mood);
+    setStatus("speaking");
+    if (audio.canPlay()) {
+      for (const { pcm, cues } of sentences) {
+        const bytes = Uint8Array.from(atob(pcm), (c) => c.charCodeAt(0));
+        audio.play(new Int16Array(bytes.buffer), rate, cues);
+      }
+      await audio.playedOut();
+    } else {
+      await speakTimed(text);
+    }
+    if (stopped()) return;
+    stopSpeaking();
+  }
+  hangUp();
+}
 
-document.querySelector(".langs").addEventListener("click", ({ target }) => {
-  if (target.dataset.lang) setLang(target.dataset.lang);
-});
+
+for (const button of document.querySelectorAll(".langs")) {
+  button.addEventListener("click", () => {
+    if (PAGES) hangUp(); // the recording is in one language
+    setLang(lang === "en" ? "hi" : "en");
+  });
+}
+mountFace(document.querySelector(".portrait"));
 addEventListener("hashchange", () => {
   route();
-  document.querySelector("main > section:not([hidden]) h1").focus();
+  if (screen !== "home") document.querySelector(`#screen-${screen} h1`).focus();
 });
 
 setLang(lang);

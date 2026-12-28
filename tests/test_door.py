@@ -22,7 +22,7 @@ def offline(monkeypatch, tmp_path):
 
 
 def talk(*said, lang="en", gate=None):
-    """Say these things in turn; returns the gate and Dwarpal's replies."""
+    """Say these things in turn; returns the gate and Dehleez's replies."""
     gate = gate or Door()
     gate.open()
     replies = [asyncio.run(gate.hear(text)) for text in said]

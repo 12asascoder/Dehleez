@@ -32,7 +32,7 @@ def load():
     global _model
     folder = config.MODEL_DIR / config.STT_MODEL
     if not (folder / "model.bin").exists():
-        log.warning("No speech-to-text model in %s. Run setup.sh. Dwarpal cannot listen.", folder)
+        log.warning("No speech-to-text model in %s. Run setup.sh. Dehleez cannot listen.", folder)
         return
     device = config.STT_DEVICE
     if device == "auto":

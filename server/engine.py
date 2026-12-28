@@ -20,8 +20,8 @@ class Reply:
                         for line, details in self.lines)
 
 
-WHO = {"en": "I am Dwarpal, an AI doorkeeper. I pass messages on, and a person decides.",
-       "hi": "मैं द्वारपाल हूँ, एक एआई दरबान। मैं संदेश पहुँचाता हूँ, फ़ैसला इंसान करता है।"}
+WHO = {"en": "I am Dehleez, an AI doorkeeper. I pass messages on, and a person decides.",
+       "hi": "मैं दहलीज़ हूँ, एक एआई दरबान। मैं संदेश पहुँचाता हूँ, फ़ैसला इंसान करता है।"}
 HELP = {"en": "Just answer in your own words. You can also say repeat, go back, or cancel.",
         "hi": "बस अपने शब्दों में जवाब दीजिए। आप दोबारा कहिए, पीछे जाइए, या रद्द कीजिए भी कह सकते हैं।"}
 HOME = {"en": "I cannot say who is in. I can take a message.",

@@ -115,4 +115,4 @@ async def warm_up():
         response.raise_for_status()
         log.info("Language model ready: %s", config.LLM_MODEL)
     except httpx2.HTTPError as error:
-        log.warning("No language model (%s). Dwarpal works on rules only.", type(error).__name__)
+        log.warning("No language model (%s). Dehleez works on rules only.", type(error).__name__)

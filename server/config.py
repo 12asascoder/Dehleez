@@ -26,7 +26,7 @@ MAX_MESSAGE_BYTES = int(os.getenv("MAX_MESSAGE_BYTES", "16384"))
 MAX_MESSAGES_PER_10S = int(os.getenv("MAX_MESSAGES_PER_10S", "30"))
 
 # Models live outside the project folder, which may be synced to a cloud drive.
-MODEL_DIR = Path(os.getenv("MODEL_DIR", "~/.local/share/dwarpal/models")).expanduser()
+MODEL_DIR = Path(os.getenv("MODEL_DIR", "~/.local/share/dehleez/models")).expanduser()
 STT_MODEL = os.getenv("STT_MODEL", "whisper-small")  # folder name inside MODEL_DIR
 STT_DEVICE = os.getenv("STT_DEVICE", "auto")  # auto, cuda, mps (Apple GPU) or cpu
 STT_THREADS = int(os.getenv("STT_THREADS", "4"))
@@ -36,7 +36,7 @@ VOICES = {  # file names inside MODEL_DIR/piper
     "en": os.getenv("VOICE_EN", "en_GB-northern_english_male-medium"),
 }
 
-# Turn detection. Raise the BARGE_IN values if Dwarpal interrupts himself on loud speakers.
+# Turn detection. Raise the BARGE_IN values if Dehleez interrupts himself on loud speakers.
 END_SILENCE_MS = int(os.getenv("END_SILENCE_MS", "600"))
 BARGE_IN_MS = int(os.getenv("BARGE_IN_MS", "250"))
 BARGE_IN_PROB = float(os.getenv("BARGE_IN_PROB", "0.7"))
@@ -48,5 +48,5 @@ OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434")
 LLM_MODEL = os.getenv("LLM_MODEL", "qwen3.5:2b")
 LLM_TIMEOUT = float(os.getenv("LLM_TIMEOUT", "4"))
 
-DB_PATH = Path(os.getenv("DB_PATH", "~/.local/share/dwarpal/dwarpal.db")).expanduser()
+DB_PATH = Path(os.getenv("DB_PATH", "~/.local/share/dehleez/dehleez.db")).expanduser()
 KEEP_HOURS = float(os.getenv("KEEP_HOURS", "24"))

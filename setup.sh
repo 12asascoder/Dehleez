@@ -4,8 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VENV="${VENV:-$HOME/.venvs/dwarpal}"
-MODEL_DIR="${MODEL_DIR:-$HOME/.local/share/dwarpal/models}"
+VENV="${VENV:-$HOME/.venvs/dehleez}"
+MODEL_DIR="${MODEL_DIR:-$HOME/.local/share/dehleez/models}"
 WHISPER=https://huggingface.co/Systran/faster-whisper-small/resolve/536b0662742c02347bc0e980a01041f333bce120
 PIPER=https://huggingface.co/rhasspy/piper-voices/resolve/6992629d6fdfcf57cbf19cae34e747a532a390f6
 

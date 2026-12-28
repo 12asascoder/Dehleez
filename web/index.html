@@ -1,104 +1,146 @@
 <!DOCTYPE html>
-<html lang="en">
+<!-- data-site is "app" when the agent serves this page. The GitHub Pages workflow sets it to "pages". -->
+<html lang="en" data-site="app">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>Dwarpal</title>
+<title>Dehleez: one doorkeeper, four gates</title>
+<meta name="description" content="Dehleez is an AI doorkeeper you simply talk to, in English or Hindi. It runs on your own computer.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
-<header class="bar">
-  <a class="brand" href="#home">Dwarpal <span lang="hi">द्वारपाल</span></a>
-  <div class="langs" role="group" data-i18n-label="language" aria-label="Language">
-    <button type="button" data-lang="en" lang="en" aria-pressed="true">English</button>
-    <button type="button" data-lang="hi" lang="hi" aria-pressed="false">हिन्दी</button>
-  </div>
-</header>
-
-<noscript><p class="notice">Dwarpal needs JavaScript to run.</p></noscript>
-
+<noscript><p>Dehleez needs JavaScript to run.</p></noscript>
 <main>
-  <section id="screen-home" class="home">
-    <div class="face-slot" data-face-slot></div>
-    <div class="home-body">
-      <h1 tabindex="-1" data-i18n="homeTitle">Which gate do you need?</h1>
-      <p data-i18n="homeIntro">Dwarpal is an AI doorkeeper. It checks and explains; a person decides.</p>
-      <nav class="gates" data-i18n-label="gates" aria-label="Gates">
-        <a href="#door"><strong data-i18n="doorTitle">Door</strong><span data-i18n="doorNote">For someone standing outside</span></a>
-        <a href="#call"><strong data-i18n="callTitle">Caller</strong><span data-i18n="callNote">For someone opening a shared link</span></a>
-        <a href="#vendor"><strong data-i18n="vendorTitle">Vendor screening</strong><span data-i18n="vendorNote">Check a company against a test list</span></a>
-        <a href="#approve"><strong data-i18n="approveTitle">Action approval</strong><span data-i18n="approveNote">Hold a mock payment for a person</span></a>
-        <a href="#resident"><strong data-i18n="residentTitle">Resident phone</strong><span data-i18n="residentNote">Pair a phone to get alerts</span></a>
-      </nav>
 
-      <h2 data-i18n="supportTitle">This browser</h2>
-      <ul id="support" class="support"></ul>
+<div id="screen-home">
+  <div id="home"><div id="gates"></div>
+  <section id="viewport">
+    <div class="scene arch"></div><div id="garden"></div>
+    <div class="scene"><div id="portal" role="button" tabindex="0" data-i18n-label="explore"><div class="leaf left"></div><div class="leaf right"></div></div></div>
+    <header>
+      <a class="brand" href="#home"><svg width="32" height="35" viewBox="0 0 34 36" fill="none" stroke="currentColor" stroke-width="3.4" aria-hidden="true"><path d="M3 34V17a14 14 0 0 1 28 0v17M10 34V17a7 7 0 0 1 14 0v17M17 34V17"/></svg>Dehleez</a>
+      <nav id="nav"><a href="#gates" data-i18n="navGates"></a><a href="#workflow" data-i18n="navHow"></a><a href="#safety" data-i18n="navSafety"></a></nav>
+      <button type="button" class="langs ghost"></button>
+      <a class="button dark cta" data-only="app" href="#door" data-i18n="try"></a>
+      <a class="button dark cta" data-only="pages" href="#download" data-i18n="download"></a>
+      <button type="button" id="menu" data-i18n-label="menu">☰</button>
+    </header>
+    <div class="intro">
+      <h1 tabindex="-1"><span data-i18n="heroA"></span><br><em data-i18n="heroB"></em></h1>
+      <p data-i18n="heroText"></p>
+      <div class="actions">
+        <a class="button dark" data-only="app" href="#door" data-i18n="talk"></a>
+        <a class="button dark" data-only="pages" href="https://github.com/12asascoder/Dehleez/archive/refs/heads/main.zip" data-i18n="downloadAgent"></a>
+        <a class="button ghost" data-only="pages" href="#door" data-i18n="watch"></a>
+        <button type="button" id="explore" class="ghost" data-only="app" data-i18n="exploreShort"></button>
+      </div>
+    </div>
+    <a class="scroll" href="#gates"><b></b><span data-i18n="scroll"></span></a>
+    <section id="inside" inert>
+      <button type="button" class="back" data-i18n="backOut"></button>
+      <h2><span data-i18n="insideA"></span> <em data-i18n="insideB"></em></h2>
+      <div class="split">
+        <div id="choices">
+          <button type="button" data-gate="door" aria-expanded="false"><span data-i18n="doorTitle">Front door</span></button>
+          <p data-i18n="doorNote" hidden></p>
+          <button type="button" data-gate="call" aria-expanded="false"><span data-i18n="callTitle">Unknown callers</span><span class="soon" data-i18n="soon">Coming soon</span></button>
+          <p data-i18n="callNote" hidden></p>
+          <button type="button" data-gate="vendor" aria-expanded="false"><span data-i18n="vendorTitle">Vendor screening</span><span class="soon" data-i18n="soon">Coming soon</span></button>
+          <p data-i18n="vendorNote" hidden></p>
+          <button type="button" data-gate="approve" aria-expanded="false"><span data-i18n="approveTitle">AI approvals</span><span class="soon" data-i18n="soon">Coming soon</span></button>
+          <p data-i18n="approveNote" hidden></p>
+        </div>
+        <div class="stage"><div id="object"></div><a class="button dark" id="launch"></a></div>
+      </div>
+    </section>
+  </section></div>
 
-      <details id="face-check">
-        <summary data-i18n="faceCheck">Check the face</summary>
-        <div class="chips" role="group" data-i18n-label="states" aria-label="States">
-          <button type="button" data-state="idle" data-i18n="idle">Idle</button>
-          <button type="button" data-state="listening" data-i18n="listening">Listening</button>
-          <button type="button" data-state="thinking" data-i18n="thinking">Thinking</button>
-          <button type="button" data-speak data-i18n="speaking">Speaking</button>
-        </div>
-        <div class="chips" role="group" data-i18n-label="expressions" aria-label="Expressions">
-          <button type="button" data-mood="neutral" data-i18n="neutral">Neutral</button>
-          <button type="button" data-mood="concerned" data-i18n="concerned">Concerned</button>
-          <button type="button" data-mood="refusing" data-i18n="refusing">Refusing</button>
-        </div>
-        <div class="chips" role="group" data-i18n-label="mouths" aria-label="Mouth shapes">
-          <button type="button" data-mouth="sil">rest</button>
-          <button type="button" data-mouth="PP">m b p</button>
-          <button type="button" data-mouth="FF">f v</button>
-          <button type="button" data-mouth="TH">th</button>
-          <button type="button" data-mouth="DD">t d n l</button>
-          <button type="button" data-mouth="KK">k g</button>
-          <button type="button" data-mouth="CH">sh ch</button>
-          <button type="button" data-mouth="SS">s z</button>
-          <button type="button" data-mouth="RR">r</button>
-          <button type="button" data-mouth="AA">aa</button>
-          <button type="button" data-mouth="EH">eh</button>
-          <button type="button" data-mouth="EE">ee</button>
-          <button type="button" data-mouth="OH">oh</button>
-          <button type="button" data-mouth="OO">oo</button>
-        </div>
-      </details>
+  <section id="workflow"><div class="wrap split">
+    <div class="stepscene" aria-hidden="true"><div class="rings"></div><div class="seal"><svg viewBox="0 0 34 36" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M3 34V17a14 14 0 0 1 28 0v17M10 34V17a7 7 0 0 1 14 0v17M17 34V17"/></svg></div></div>
+    <div>
+      <h2 data-i18n="navHow"></h2>
+      <h3 data-i18n="how1"></h3><p data-i18n="how1Text"></p>
+      <h3 data-i18n="how2"></h3><p data-i18n="how2Text"></p>
+      <h3 data-i18n="how3"></h3><p data-i18n="how3Text"></p>
+    </div>
+  </div></section>
+
+  <section id="download" class="wrap" data-only="pages">
+    <h2 data-i18n="getTitle"></h2>
+    <ol class="steps">
+      <li><h3 data-i18n="get1"></h3><p data-i18n="get1Text"></p></li>
+      <li><h3 data-i18n="get2"></h3><p><code>./start.sh</code></p><p data-i18n="get2Text"></p></li>
+      <li><h3 data-i18n="get3"></h3><p><code>http://localhost:8000</code></p><p data-i18n="get3Text"></p></li>
+    </ol>
+    <div class="actions">
+      <a class="button dark" href="https://github.com/12asascoder/Dehleez/archive/refs/heads/main.zip" data-i18n="downloadAgent"></a>
+      <a class="button ghost" href="https://github.com/12asascoder/Dehleez" data-i18n="source"></a>
     </div>
   </section>
 
-  <section id="screen-talk" class="talk" hidden>
-    <h1 id="gate-title" tabindex="-1"></h1>
-    <div class="face-slot" data-face-slot></div>
-    <p id="status" class="status" role="status" data-state="idle"></p>
-    <p id="problem" class="notice problem" role="alert" hidden></p>
-    <div id="before" class="before">
-      <p id="gate-intro"></p>
-      <button type="button" id="start" class="primary" data-i18n="start">Start</button>
-      <p class="small" data-i18n="privacy"></p>
-    </div>
-    <div class="subtitles">
-      <div id="captions" role="log" aria-live="polite" data-i18n-label="captions" aria-label="Captions"></div>
-      <p id="partial" class="you" aria-hidden="true" hidden></p>
-    </div>
-    <div id="controls" class="controls" hidden>
-      <button type="button" id="stop" data-i18n="stop">Stop talking</button>
-      <button type="button" id="human" data-i18n="human">Call a human</button>
-      <button type="button" id="end" class="danger" data-i18n="end">End</button>
-    </div>
+  <section id="safety" class="wrap"><h2 data-i18n="safetyTitle"></h2>
+    <details open><summary data-i18n="q1"></summary><p data-i18n="a1"></p></details>
+    <details><summary data-i18n="q2"></summary><p data-i18n="a2"></p></details>
+    <details><summary data-i18n="q3"></summary><p data-i18n="a3"></p></details>
+    <details><summary data-i18n="q4"></summary><p data-i18n="a4"></p></details>
+    <details><summary data-i18n="q5"></summary><p data-i18n="a5"></p></details>
   </section>
 
-  <section id="screen-resident" class="plain" hidden>
-    <h1 tabindex="-1" data-i18n="residentTitle">Resident phone</h1>
-    <p data-i18n="residentSoon"></p>
-    <p><a href="#home" data-i18n="back">Back to the gates</a></p>
-  </section>
+  <footer>
+    <div class="footgrid">
+      <div class="tag"><div><span data-i18n="heroA"></span><br><span data-i18n="heroB"></span></div><p>© 2026 Arnav Puggal.</p>
+        <div class="theme">
+          <button type="button" data-night="false" data-i18n-label="light"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg></button>
+          <button type="button" data-night="true" data-i18n-label="darkMode"><svg viewBox="0 0 24 24"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/></svg></button>
+        </div></div>
+      <div><h4 data-i18n="product"></h4><a href="#gates" data-i18n="navGates"></a><a href="#workflow" data-i18n="navHow"></a><a data-only="pages" href="#download" data-i18n="download"></a><a data-only="app" href="#resident" data-i18n="residentTitle"></a></div>
+      <div><h4 data-i18n="socials"></h4><a href="https://github.com/12asascoder/Dehleez" target="_blank" rel="noopener">GitHub</a></div>
+      <div><h4 data-i18n="legal"></h4><button type="button" data-info="privacy" data-i18n="privacyTitle"></button><button type="button" data-info="terms" data-i18n="termsTitle"></button></div>
+    </div>
+    <a href="#home" class="word" data-i18n-label="top"><svg viewBox="0 0 1200 236" aria-hidden="true"><text x="12" y="216" textLength="1176" lengthAdjust="spacingAndGlyphs">dehleez</text></svg></a>
+  </footer>
+  <dialog id="info"><h3></h3><p></p><button type="button" class="dark" data-i18n="close"></button></dialog>
+</div>
+
+<section id="screen-talk" hidden>
+  <div class="card">
+    <div class="card-bar"><a class="brand" href="#gates">Dehleez</a><small data-i18n="tagline"></small><button type="button" class="langs"></button><a class="button" href="#gates" data-i18n-label="back">✕</a></div>
+    <nav class="tabs" data-i18n-label="navGates"><a href="#door" data-i18n="doorTab"></a><a href="#call" data-i18n="callTab"></a><a href="#vendor" data-i18n="vendorTab"></a><a href="#approve" data-i18n="approveTab"></a></nav>
+    <div class="workspace">
+      <div class="portrait">
+        <div class="subtitle">
+          <p id="status" class="status" role="status" data-state="idle"></p>
+          <div id="captions" role="log" aria-live="polite" data-i18n-label="captions"></div>
+          <p id="partial" class="you" aria-hidden="true" hidden></p>
+        </div>
+      </div>
+      <div class="panel">
+        <h1 id="gate-title" tabindex="-1"></h1>
+        <p id="gate-intro"></p>
+        <p id="problem" class="problem" role="alert" hidden></p>
+        <div id="before">
+          <button type="button" id="start" class="dark"></button>
+          <p class="small" id="notice"></p>
+        </div>
+        <div id="controls" hidden>
+          <button type="button" id="stop" data-only="app" data-i18n="stop"></button>
+          <button type="button" id="human" data-only="app" data-i18n="human"></button>
+          <button type="button" id="end" class="danger" data-i18n="end"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="screen-resident" hidden>
+  <div class="card plain"><h1 tabindex="-1" data-i18n="residentTitle"></h1><p data-i18n="residentSoon"></p><a class="button dark" href="#gates" data-i18n="back"></a></div>
+</section>
 </main>
 
 <template id="face">
-<svg class="face" viewBox="0 0 320 340" role="img" aria-label="Dwarpal, a doorkeeper with a red turban and a moustache" data-state="idle" data-mood="neutral">
+<svg class="face" viewBox="0 0 320 340" role="img" aria-label="Dehleez, a doorkeeper with a red turban and a moustache" data-state="idle" data-mood="neutral">
   <defs>
     <radialGradient id="g-skin" gradientUnits="userSpaceOnUse" cx="146" cy="152" r="112"><stop offset="0" stop-color="#d0925f"/><stop offset=".55" stop-color="#b9794b"/><stop offset="1" stop-color="#8a5330"/></radialGradient>
     <linearGradient id="g-neck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f3f23"/><stop offset="1" stop-color="#a5683f"/></linearGradient>
