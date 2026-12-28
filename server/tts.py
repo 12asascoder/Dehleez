@@ -1,4 +1,4 @@
-"""Text to speech with Piper, one sentence at a time."""
+"""Text to speech, one sentence at a time: Kokoro for English and Piper for Hindi."""
 import asyncio
 import logging
 import re
@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from piper_tts import PiperVoice
 from piper_tts.config import SynthesisConfig
 
-from . import config
+from . import config, kokoro
 
 # Mouth shapes for each sound (IPA), named after the usual animation chart.
 SHAPES = {
@@ -22,7 +22,7 @@ Speech = tuple[bytes, list[Cue]]  # 16-bit mono PCM and the mouth shapes that go
 
 log = logging.getLogger("uvicorn.error")
 _worker = ThreadPoolExecutor(1, "tts")
-_voices: dict[str, PiperVoice] = {}
+_voices: dict[str, PiperVoice | kokoro.Kokoro] = {}
 _ready_made: dict[tuple[str, str], "Speech"] = {}  # scripted sentences only, never visitors' words
 
 
@@ -31,8 +31,10 @@ def ready(lang: str) -> bool:
 
 
 def rate(lang: str) -> int:
+    if lang == "en":
+        return kokoro.RATE
     # The voice is made slower by the same amount, so this raises the pitch and not the speed
-    return round(_voices[lang].config.sample_rate * config.LIFT[lang])
+    return round(_voices[lang].config.sample_rate * config.LIFT_HI)
 
 
 def sentences(text: str) -> list[str]:
@@ -41,11 +43,12 @@ def sentences(text: str) -> list[str]:
 
 def load():
     for lang, name in config.VOICES.items():
-        path = config.MODEL_DIR / "piper" / f"{name}.onnx"
+        path = config.MODEL_DIR / ("piper" if lang == "hi" else "kokoro") / f"{name}.{'onnx' if lang == 'hi' else 'bin'}"
         if not path.exists():
             log.warning("No voice at %s. Run setup.sh. Captions still work.", path)
             continue
-        _voices[lang] = PiperVoice.load(path, include_alignments=True)
+        _voices[lang] = (PiperVoice.load(path, include_alignments=True) if lang == "hi"
+                         else kokoro.Kokoro(path.parent, name, config.SPEED_EN, config.STT_THREADS))
         _run("1", lang)  # warm up
         log.info("Voice ready: %s", name)
 
@@ -84,12 +87,13 @@ def mouth_cues(sounds: list[tuple[str, float]], offset: float = 0) -> list[Cue]:
 
 
 def _run(sentence: str, lang: str) -> Speech:
+    if lang == "en":
+        samples, sounds = _voices[lang].say(sentence)
+        return samples.tobytes(), mouth_cues(sounds)
     # [[ ]] would be read by Piper as raw phonemes
     text = sentence.replace("[[", " ").replace("]]", " ")
     pcm, cues, hz = b"", [], rate(lang)
-    speakers = _voices[lang].config.speaker_id_map or {}
-    how = SynthesisConfig(speaker_id=speakers.get(config.VOICE_EN_SPEAKER),
-                          length_scale=config.LIFT[lang] * config.PACE[lang])
+    how = SynthesisConfig(length_scale=config.LIFT_HI)
     for chunk in _voices[lang].synthesize(text, how, include_alignments=True):
         if chunk.phoneme_alignments:
             sounds = [(a.phoneme, a.num_samples * 1000 / hz)

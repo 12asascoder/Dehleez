@@ -31,13 +31,12 @@ STT_MODEL = os.getenv("STT_MODEL", "whisper-small")  # folder name inside MODEL_
 STT_DEVICE = os.getenv("STT_DEVICE", "auto")  # auto, cuda, mps (Apple GPU) or cpu
 STT_THREADS = int(os.getenv("STT_THREADS", "4"))
 STT_TIMEOUT = float(os.getenv("STT_TIMEOUT", "8"))
-VOICES = {  # file names inside MODEL_DIR/piper
-    "hi": os.getenv("VOICE_HI", "hi_IN-rohan-medium"),
-    "en": os.getenv("VOICE_EN", "en_GB-vctk-medium"),
+VOICES = {
+    "hi": os.getenv("VOICE_HI", "hi_IN-rohan-medium"),  # a Piper voice in MODEL_DIR/piper
+    "en": os.getenv("VOICE_EN", "bm_george"),  # a Kokoro voice in MODEL_DIR/kokoro
 }
-VOICE_EN_SPEAKER = os.getenv("VOICE_EN_SPEAKER", "p251")  # for a voice file with several speakers
-LIFT = {"hi": 1.08, "en": 1.12}  # above 1 is higher and lighter
-PACE = {"hi": 1.0, "en": 1.05}  # above 1 is slower
+LIFT_HI = 1.08  # above 1 makes the Hindi voice higher and lighter
+SPEED_EN = 1.1  # above 1 makes the English voice faster
 
 # Turn detection. Raise the BARGE_IN values if Dehleez interrupts himself on loud speakers.
 END_SILENCE_MS = int(os.getenv("END_SILENCE_MS", "600"))

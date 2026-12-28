@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-from server import config, db, llm, stt, tts, vad
+from server import config, db, kokoro, llm, stt, tts, vad
 from server.gates import door
 from server.main import app
 
@@ -244,3 +244,11 @@ def test_real_voice_is_heard_by_the_real_models(lang, sentence):
     text = stt._run(stt._model, turn, lang)
     # Close, not exact: this checks the pipeline, and the small model does misspell words
     assert SequenceMatcher(None, text, sentence).ratio() > 0.8, text
+
+
+@pytest.mark.skipif(not (config.MODEL_DIR / "kokoro" / "model.onnx").exists(), reason="models not installed")
+def test_english_names_and_the_word_i_are_spelled_out():
+    voice = kokoro.Kokoro(config.MODEL_DIR / "kokoro", "bm_george")
+    said = voice.spell("I am Dehleez, with Asha, for 500 rupees. I cannot say.")
+    assert said.startswith("ˌI æm dɛhlˈiːz, ") and "ˈɑːʃə" in said and "ɹuːpˈiːz" in said and ". ˌI k" in said
+    assert set(said) <= set(voice.symbols)

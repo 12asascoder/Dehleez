@@ -1,4 +1,4 @@
-// Makes the animated pictures for the README. The words come from the real door gate, the voice from Piper, the lips from mouth.js.
+// Makes the animated pictures for the README. The words come from the real door gate, the voice from Kokoro, the lips from mouth.js.
 // Run after changing any of them:  node docs/make-art.mjs [path to the venv's python]
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -210,7 +210,7 @@ ${faceCss.replace(/\.blink[^}]*}\n/g, "")}    .lids { transition: none; animatio
 function flow() {
   const steps = [
     ["Microphone", "in the browser"], ["Silero VAD", "are they talking?"], ["Whisper", "speech to text"],
-    ["Rules", "decide everything"], ["Piper", "text to speech"], ["Lips", "timed to each sound"],
+    ["Rules", "decide everything"], ["Voice", "Kokoro, Piper"], ["Lips", "timed to each sound"],
   ];
   const w = 138;
   const x = (i) => 16 + i * (w + 20);
@@ -225,7 +225,7 @@ function flow() {
   <text x="${x(i) + w / 2}" y="127" font-size="12.5" text-anchor="middle" class="sans" fill="#c9d6cf">${note}</text>`;
   }).join("\n  ");
   const wires = steps.slice(1).map((_, i) => `<path fill="none" stroke="#b48747" stroke-width="3" d="M${x(i) + w} 108h20"/>`).join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 240" role="img" aria-label="One spoken turn: microphone, Silero VAD, Whisper, rules, Piper, lips. A small language model helps the rules with unusual phrasing.">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 240" role="img" aria-label="One spoken turn: microphone, Silero VAD, Whisper, rules, Kokoro or Piper, lips. A small language model helps the rules with unusual phrasing.">
   <style>${palette}</style>
   <rect fill="#0d302c" width="960" height="240" rx="18"/>
   <text x="16" y="38" font-size="17" font-weight="700" class="sans" fill="#fffaef">One spoken turn</text>
