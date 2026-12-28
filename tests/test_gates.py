@@ -146,13 +146,14 @@ def test_model_can_only_make_the_caller_gate_stricter(monkeypatch):
 
 @pytest.mark.parametrize("name,entry", [
     ("Nivara Exports", "TEST-001"), ("nivaara exports pvt. ltd.", "TEST-001"), ("Exports Nivaara", "TEST-001"),
-    ("निवारा एक्सपोर्ट", "TEST-001"), ("Riwan Daroo", "TEST-003"), ("Keltrix Holding", "TEST-005")])
+    ("निवारा एक्सपोर्ट", "TEST-001"), ("Riwan Daroo", "TEST-003"), ("Keltrix Holding", "TEST-005"),
+    ("Never Exports", "TEST-001"), ("Rivan Darrow", "TEST-003")])
 def test_similar_names_need_review(name, entry):
     match = screening.screen([name])[0]
     assert match["id"] == entry and match["score"] >= screening.REVIEW_FROM and match["said"] == name
 
 
-@pytest.mark.parametrize("name", ["Sharma Traders", "Asha Verma", "Global Logistics", "रोहन ट्रेडर्स", "Ltd", ""])
+@pytest.mark.parametrize("name", ["Sharma Traders", "Asha Verma", "Global Logistics", "National Exports", "Novartis", "Kavita Textiles", "रोहन ट्रेडर्स", "Ltd", ""])
 def test_ordinary_names_do_not_match(name):
     assert screening.screen([name]) == []
 

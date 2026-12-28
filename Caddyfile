@@ -1,0 +1,5 @@
+# HTTPS for Dehleez. Replace the name with your own domain. Caddy gets the certificate itself.
+door.example.com {
+	encode
+	reverse_proxy 127.0.0.1:8000
+}

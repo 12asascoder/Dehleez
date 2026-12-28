@@ -117,8 +117,12 @@ def purpose_of(text: str) -> str | None:
     return ranked[0][0] if ranked[0][1] > ranked[1][1] else None
 
 
+# Ordinary words that sound like a company: "to deliver" is not Delhivery
+NOT_COMPANIES = re.compile(r"\b(deliver(y|ies|ing|ed|s)?|डिलीवरी|डिलिवरी|डेलिवरी)(?!\w)")
+
+
 def company_of(text: str) -> str | None:
-    plain = f" {_plain(text)} "
+    plain = f" {NOT_COMPANIES.sub('-', _plain(text))} "
     best, score = None, 0.0
     for company in COMPANIES:
         target = _plain(company)

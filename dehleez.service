@@ -1,0 +1,32 @@
+# Runs Dehleez on a Linux server. The README explains the steps.
+[Unit]
+Description=Dehleez, the AI doorkeeper
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=dehleez
+WorkingDirectory=/opt/dehleez
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/home/dehleez/.venvs/dehleez/bin/python -m server.main
+Restart=on-failure
+RestartSec=3
+UMask=0077
+
+# He needs his models, his database and the network, and nothing else
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/dehleez/.local/share/dehleez
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

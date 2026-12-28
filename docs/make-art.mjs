@@ -32,14 +32,18 @@ def spoken(reply, lang):
 
 out = {}
 for lang, said in {
-    "en": ["I'm Asha, with a parcel from Blue Dart.", "Yes.", "No, thank you."],
-    "hi": ["मेरा नाम आशा है, अमेज़न से पार्सल है।", "हाँ जी।", "नहीं, धन्यवाद।"],
+    "en": ["I'm Asha, with a parcel from Blue Dart.", "Yes."],
+    "hi": ["मेरा नाम आशा है, अमेज़न से पार्सल है।", "हाँ जी।"],
 }.items():
     gate = Door()
     lines = [spoken(gate.open(), lang)]
     for text in said:
         reply = gate.apply(by_rules(text, gate.expects), text)
+        if reply.alert:  # as if a phone had shown the alert
+            reply = gate.alerted(reply.alert, True)
         lines += [{"who": "you", "text": text}, spoken(reply, lang)]
+    reply = gate.resolved({"answer": "reception"})  # the resident taps
+    lines.append(spoken(reply, lang))
     assert reply.done, "the sample conversation must reach its end"
     out[lang] = lines
 print(json.dumps(out))
@@ -183,7 +187,7 @@ function hero() {
   }).join("");
   const { x, y, w, h } = DOOR;
   const opening = `M${x} ${y + h}V${y + h * 0.4}A${w / 2} ${h * 0.4} 0 0 1 ${x + w} ${y + h * 0.4}V${y + h}Z`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="Two green doors open in a carved arch at sunset. Dehleez, a doorkeeper with a red turban, greets a courier, repeats the details and saves a message for the resident.">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="Two green doors open in a carved arch at sunset. Dehleez, a doorkeeper with a red turban, greets a courier, repeats the details, asks the resident and passes on the answer.">
   <style>${palette}
 ${faceCss.replace(/\.blink[^}]*}\n/g, "")}    .lids { transition: none; animation: blink 4.3s linear infinite }
     @keyframes blink { 0%, 94%, 100% { transform: none } 96%, 97.5% { transform: translateY(29px) } }

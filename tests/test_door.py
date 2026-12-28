@@ -8,7 +8,7 @@ from server import db, llm
 from server.engine import HOME, SECRET
 from server.gates.door import Door
 from server.llm import Reading, check
-from server.understand import by_rules
+from server.understand import company_of, by_rules
 
 
 pytestmark = pytest.mark.usefixtures("offline")
@@ -188,3 +188,10 @@ def test_messages_are_deleted_after_a_day(monkeypatch):
     assert len(db.messages()) == 1
     monkeypatch.setattr(db.time, "time", lambda: now + 25 * 3600)
     assert db.messages() == []
+
+
+@pytest.mark.parametrize("text,company", [
+    ("I have a parcel to deliver", None), ("a delivery for you", None), ("मेरी एक डिलीवरी है", None),
+    ("delivery from Delhivery", "Delhivery"), ("I am from Delivery", None), ("डेल्हीवरी से", "डेल्हीवरी")])
+def test_delivering_is_not_a_company(text, company):
+    assert company_of(text) == company
